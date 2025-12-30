@@ -8,6 +8,15 @@ const painPoints = [
   { stat: "82%", text: "wish they had a wise mentor to guide them" },
 ];
 
+const philosophers = [
+  { name: "Vemana", avatar: "🪷" },
+  { name: "Kabir Das", avatar: "🕉️" },
+  { name: "Kali Das", avatar: "📜" },
+  { name: "Varahamihir", avatar: "⭐" },
+  { name: "Chanakya", avatar: "🦁" },
+  { name: "Gita", avatar: "🙏" },
+];
+
 const Index = () => {
   const navigate = useNavigate();
   const [visiblePoints, setVisiblePoints] = useState<number[]>([]);
@@ -91,8 +100,27 @@ const Index = () => {
           </button>
         </div>
 
+        {/* Philosophers scrolling section */}
+        <div className="w-full mt-20 overflow-hidden">
+          <div className="flex animate-scroll-left">
+            {[...philosophers, ...philosophers, ...philosophers].map((philosopher, index) => (
+              <div
+                key={`${philosopher.name}-${index}`}
+                className="flex flex-col items-center mx-8 flex-shrink-0"
+              >
+                <div className="w-16 h-16 rounded-full bg-card/50 backdrop-blur-sm flex items-center justify-center text-3xl border border-border/30">
+                  {philosopher.avatar}
+                </div>
+                <span className="font-body text-muted-foreground/70 text-xs mt-2 whitespace-nowrap">
+                  {philosopher.name}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Pain points - 3 column grid */}
-        <div className="w-full mt-24 py-16 relative">
+        <div className="w-full mt-16 py-16 relative">
           {/* Dotted background with fade to bottom */}
           <div 
             className="absolute inset-0"
@@ -122,8 +150,8 @@ const Index = () => {
                   `}
                   style={{ transitionDelay: `${index * 100}ms` }}
                 >
-                  <div className="font-body p-6 bg-card/30 backdrop-blur-sm aspect-square flex flex-col items-center justify-center text-center">
-                    <span className="text-primary text-4xl md:text-5xl font-heading">{point.stat}</span>
+                  <div className="font-body p-6 aspect-square flex flex-col items-center justify-center text-center">
+                    <span className="text-primary text-4xl md:text-5xl font-light">{point.stat}</span>
                     <p className="text-foreground/70 text-sm md:text-base mt-3">{point.text}</p>
                   </div>
                 </div>
@@ -131,37 +159,42 @@ const Index = () => {
             </div>
           </div>
         </div>
-
-        {/* Poets attribution */}
-        <div className="mt-20 animate-fade-in-delay-2">
-          <p className="font-body text-muted-foreground/40 text-xs tracking-widest uppercase">
-            Vemana · Kabir · Thikkanna · Nannayya
-          </p>
-        </div>
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full px-6 py-8 border-t border-border/30 mt-20">
-        <div className="max-w-4xl mx-auto flex flex-col items-center gap-6">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
-            <span className="font-body text-muted-foreground/50 text-xs">
-              no data stored
-            </span>
-            <span className="hidden sm:block text-muted-foreground/30">·</span>
-            <span className="font-body text-muted-foreground/50 text-xs">
-              completely free
-            </span>
-            <span className="hidden sm:block text-muted-foreground/30">·</span>
-            <span className="font-body text-muted-foreground/50 text-xs">
-              just wisdom
-            </span>
+      <footer className="relative z-10 w-full bg-foreground text-background px-6 py-12">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex flex-col items-center gap-6">
+            {/* Logo */}
+            <div className="flex items-center gap-2">
+              <img src={morelLogo} alt="Morel.guru" className="w-6 h-6 invert" />
+              <span className="font-heading text-lg tracking-wide">morel.guru</span>
+            </div>
+            
+            {/* Features */}
+            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 text-background/60 text-sm font-body">
+              <span>Free to use</span>
+              <span className="hidden md:block">•</span>
+              <span>No data storage</span>
+              <span className="hidden md:block">•</span>
+              <span>No tracking</span>
+              <span className="hidden md:block">•</span>
+              <span>Open wisdom</span>
+            </div>
+            
+            {/* Contact & Copyright */}
+            <div className="flex flex-col items-center gap-3 mt-4 pt-6 border-t border-background/10 w-full">
+              <a 
+                href="mailto:admin@findzo.ai" 
+                className="font-body text-background/50 text-sm hover:text-background/80 transition-colors"
+              >
+                admin@findzo.ai
+              </a>
+              <p className="font-body text-background/40 text-xs">
+                © 2025 Morel.guru. All rights reserved.
+              </p>
+            </div>
           </div>
-          <a 
-            href="mailto:admin@findzo.ai" 
-            className="font-body text-muted-foreground/40 text-xs hover:text-primary/60 transition-colors"
-          >
-            admin@findzo.ai
-          </a>
         </div>
       </footer>
     </div>

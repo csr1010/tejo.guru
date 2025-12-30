@@ -129,7 +129,7 @@ const Index = () => {
         </div>
 
         {/* Pain points - 3 column grid */}
-        <div className="w-full mt-12 md:mt-16 py-12 md:py-16 relative">
+        <div className="w-full mt-8 md:mt-16 py-8 md:py-16 relative">
           {/* Dotted background with fade to bottom */}
           <div 
             className="absolute inset-0"
@@ -141,10 +141,10 @@ const Index = () => {
             }}
           />
           <div className="max-w-4xl mx-auto px-2 md:px-12">
-            <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-8 md:mb-10 relative z-10">
+            <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-6 md:mb-10 relative z-10">
               Why this matters
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 relative z-10">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-8 relative z-10">
               {painPoints.map((point, index) => (
                 <div
                   key={point.text}
@@ -159,9 +159,9 @@ const Index = () => {
                   `}
                   style={{ transitionDelay: `${index * 100}ms` }}
                 >
-                  <div className="font-body p-4 md:p-6 aspect-square flex flex-col items-center justify-center text-center">
-                    <span className="text-primary text-4xl md:text-5xl font-light">{point.stat}</span>
-                    <p className="text-foreground/70 text-sm md:text-base mt-3">{point.text}</p>
+                  <div className="font-body p-3 md:p-6 md:aspect-square flex flex-col items-center justify-center text-center">
+                    <span className="text-primary text-3xl md:text-5xl font-light">{point.stat}</span>
+                    <p className="text-foreground/70 text-xs md:text-base mt-2 md:mt-3">{point.text}</p>
                   </div>
                 </div>
               ))}

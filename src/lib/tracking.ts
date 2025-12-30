@@ -71,31 +71,27 @@ const sendTrackingEvent = (type: string): void => {
   }
   
   const url = `/api/measure/?id=${state.visitorId}&type=${type}`;
-  console.log(`[Tracking] Sending: ${type}`, { visitorId: state.visitorId, url });
+  console.log(`[Tracking] Sending via fetch POST: ${type}`, { visitorId: state.visitorId, url });
   
-  if (navigator.sendBeacon) {
-    const success = navigator.sendBeacon(url);
-    console.log(`[Tracking] sendBeacon result: ${success ? 'queued' : 'failed'}`);
-    if (success) {
-      markEventSent(type);
-    }
-    return;
-  }
-  
-  console.log(`[Tracking] Falling back to fetch with keepalive`);
   fetch(url, { 
     method: 'POST',
-    keepalive: true 
+    keepalive: true,
+    headers: {
+      'Content-Type': 'application/json'
+    }
   })
     .then((res) => {
+      console.log(`[Tracking] Response status: ${res.status} ${res.statusText}`);
       if (res.ok) {
         markEventSent(type);
-        console.log(`[Tracking] Fetch success: ${type}`);
+        console.log(`[Tracking] Success: ${type} - marked as sent`);
       } else {
-        console.log(`[Tracking] Fetch failed (status ${res.status}): ${type}`);
+        console.log(`[Tracking] Failed (status ${res.status}): ${type} - will retry next time`);
       }
     })
-    .catch(e => console.error('[Tracking] Fetch error:', e));
+    .catch(e => {
+      console.error(`[Tracking] Network error for ${type}:`, e);
+    });
 };
 
 export const trackPageView = (page: 'homepage' | 'chatpage'): void => {

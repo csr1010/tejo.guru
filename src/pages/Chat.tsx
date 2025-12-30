@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Send } from "lucide-react";
+import { format } from "date-fns";
 import morelLogo from "@/assets/morel-logo.png";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
+  timestamp: number;
   poems?: Array<{
     text: string;
     poet: string;
@@ -155,7 +157,7 @@ const Chat = () => {
 
     const userMessage = input.trim();
     setInput("");
-    setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
+    setMessages((prev) => [...prev, { role: "user", content: userMessage, timestamp: Date.now() }]);
     setIsLoading(true);
 
     try {
@@ -182,6 +184,7 @@ const Chat = () => {
           {
             role: "assistant",
             content: data.reply,
+            timestamp: Date.now(),
             poems: data.poems,
           },
         ]);
@@ -196,6 +199,7 @@ const Chat = () => {
         {
           role: "assistant",
           content: "I'm having trouble connecting right now. Please try again in a moment.",
+          timestamp: Date.now(),
         },
       ]);
     } finally {
@@ -264,6 +268,11 @@ const Chat = () => {
                     }
                   </div>
                 </div>
+                <p className={`text-[10px] text-muted-foreground/60 mt-1 px-1 ${
+                  message.role === "user" ? "text-right" : "text-left"
+                }`}>
+                  {message.timestamp ? format(new Date(message.timestamp), "MMM d, h:mm a") : ""}
+                </p>
               </div>
             </div>
           ))}

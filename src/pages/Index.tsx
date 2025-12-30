@@ -107,8 +107,8 @@ const Index = () => {
 
         {/* Philosophers scrolling section */}
         <div className="w-full mt-16 md:mt-20 overflow-hidden">
-          <div className="flex animate-scroll-left">
-            {[...philosophers, ...philosophers, ...philosophers].map((philosopher, index) => (
+          <div className="flex animate-scroll-left" style={{ width: 'max-content' }}>
+            {[...philosophers, ...philosophers].map((philosopher, index) => (
               <div
                 key={`${philosopher.name}-${index}`}
                 className="flex flex-col items-center mx-6 md:mx-8 flex-shrink-0"
@@ -171,17 +171,17 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full bg-foreground text-background px-4 md:px-6 py-10 md:py-12">
+      <footer className="relative z-10 w-full bg-[hsl(var(--footer-bg))] text-foreground px-4 md:px-6 py-10 md:py-12">
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-col items-center gap-6">
             {/* Logo */}
             <div className="flex items-center gap-2">
-              <img src={morelLogo} alt="Moral.guru" className="w-6 h-6 invert" />
+              <img src={morelLogo} alt="Moral.guru" className="w-6 h-6" />
               <span className="font-heading text-xl md:text-2xl tracking-wide">Moral.guru</span>
             </div>
             
             {/* Features */}
-            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 text-background/60 text-sm font-body">
+            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 text-muted-foreground text-sm font-body">
               <span>Free to use</span>
               <span className="hidden md:block">•</span>
               <span>No data storage</span>
@@ -192,14 +192,14 @@ const Index = () => {
             </div>
             
             {/* Contact & Copyright */}
-            <div className="flex flex-col items-center gap-3 mt-4 pt-6 border-t border-background/10 w-full">
+            <div className="flex flex-col items-center gap-3 mt-4 pt-6 border-t border-border w-full">
               <a 
                 href="mailto:admin@findzo.ai" 
-                className="font-body text-background/50 text-sm hover:text-background/80 transition-colors"
+                className="font-body text-muted-foreground text-sm hover:text-foreground transition-colors"
               >
                 admin@findzo.ai
               </a>
-              <p className="font-body text-background/40 text-xs">
+              <p className="font-body text-muted-foreground/60 text-xs">
                 © 2025 Moral.guru. All rights reserved.
               </p>
             </div>

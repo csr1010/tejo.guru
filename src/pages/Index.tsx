@@ -7,6 +7,9 @@ import kalidasaImg from "@/assets/philosophers/kalidasa.png";
 import varahamihiraImg from "@/assets/philosophers/varahamihira.png";
 import chanakyaImg from "@/assets/philosophers/chanakya.png";
 import gitaImg from "@/assets/philosophers/gita.png";
+import nannayaImg from "@/assets/philosophers/nannaya.png";
+import tikkanaImg from "@/assets/philosophers/tikkana.png";
+import buddhaImg from "@/assets/philosophers/buddha.png";
 
 const painPoints = [
   { stat: "61%", text: "of working adults report feeling overwhelmed by everyday decisions" },
@@ -15,12 +18,15 @@ const painPoints = [
 ];
 
 const philosophers = [
+  { name: "Buddha", avatar: buddhaImg },
   { name: "Vemana", avatar: vemanaImg },
   { name: "Kabir Das", avatar: kabirImg },
   { name: "Kalidasa", avatar: kalidasaImg },
   { name: "Varahamihira", avatar: varahamihiraImg },
   { name: "Chanakya", avatar: chanakyaImg },
   { name: "Gita", avatar: gitaImg },
+  { name: "Nannaya", avatar: nannayaImg },
+  { name: "Tikkana", avatar: tikkanaImg },
 ];
 
 const Index = () => {
@@ -116,37 +122,43 @@ const Index = () => {
 
         {/* Philosophers honeycomb section - Apple Watch style */}
         <div className="w-full mt-12 md:mt-16 flex justify-center">
-          <div className="relative w-[280px] h-[200px] md:w-[360px] md:h-[240px]">
+          <div className="relative w-[320px] h-[240px] md:w-[420px] md:h-[300px]">
             {philosophers.map((philosopher, index) => {
               const isActive = index === activePhilosopher;
               
-              // Honeycomb positions (center + surrounding)
+              // Honeycomb positions with varied base sizes
+              // { x%, y%, baseScale (unhighlighted size variation) }
               const positions = [
-                { x: 50, y: 50 },   // Center - Vemana
-                { x: 15, y: 25 },   // Top-left - Kabir
-                { x: 85, y: 25 },   // Top-right - Kalidasa
-                { x: 0, y: 60 },    // Left - Varahamihira
-                { x: 100, y: 60 },  // Right - Chanakya
-                { x: 50, y: 95 },   // Bottom - Gita
+                { x: 50, y: 45, size: 1 },      // Center - Buddha (largest)
+                { x: 20, y: 20, size: 0.7 },    // Top-left - Vemana
+                { x: 80, y: 20, size: 0.65 },   // Top-right - Kabir
+                { x: 5, y: 50, size: 0.55 },    // Left - Kalidasa
+                { x: 95, y: 50, size: 0.6 },    // Right - Varahamihira
+                { x: 20, y: 80, size: 0.5 },    // Bottom-left - Chanakya
+                { x: 80, y: 80, size: 0.55 },   // Bottom-right - Gita
+                { x: 50, y: 10, size: 0.45 },   // Top - Nannaya
+                { x: 50, y: 90, size: 0.5 },    // Bottom - Tikkana
               ];
               
               const pos = positions[index];
+              const baseSize = pos.size;
               
               return (
                 <div
                   key={philosopher.name}
-                  className="absolute flex flex-col items-center transition-all duration-500 ease-out will-change-transform"
+                  className="absolute flex flex-col items-center will-change-transform"
                   style={{
                     left: `${pos.x}%`,
                     top: `${pos.y}%`,
-                    transform: `translate(-50%, -50%) scale(${isActive ? 1.3 : 0.85})`,
-                    opacity: isActive ? 1 : 0.5,
-                    zIndex: isActive ? 10 : 1,
+                    transform: `translate(-50%, -50%) scale(${isActive ? 1.4 : baseSize})`,
+                    opacity: isActive ? 1 : 0.4 + (baseSize * 0.3),
+                    zIndex: isActive ? 10 : Math.round(baseSize * 5),
+                    transition: 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease-out',
                   }}
                 >
                   <div 
                     className={`w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden transition-shadow duration-500 ${
-                      isActive ? 'shadow-lg shadow-primary/30 ring-2 ring-primary/50' : ''
+                      isActive ? 'shadow-xl shadow-primary/40 ring-2 ring-primary/60' : ''
                     }`}
                   >
                     <img 

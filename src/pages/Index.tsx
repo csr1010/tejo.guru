@@ -10,6 +10,7 @@ import gitaImg from "@/assets/philosophers/gita.png";
 import nannayaImg from "@/assets/philosophers/nannaya.png";
 import tikkanaImg from "@/assets/philosophers/tikkana.png";
 import buddhaImg from "@/assets/philosophers/buddha.png";
+import vivekanandaImg from "@/assets/philosophers/vivekananda.png";
 
 const painPoints = [
   { stat: "61%", text: "of working adults report feeling overwhelmed by everyday decisions" },
@@ -19,6 +20,7 @@ const painPoints = [
 
 const philosophers = [
   { name: "Buddha", avatar: buddhaImg },
+  { name: "Vivekananda", avatar: vivekanandaImg },
   { name: "Vemana", avatar: vemanaImg },
   { name: "Kabir Das", avatar: kabirImg },
   { name: "Kalidasa", avatar: kalidasaImg },
@@ -27,6 +29,18 @@ const philosophers = [
   { name: "Gita", avatar: gitaImg },
   { name: "Nannaya", avatar: nannayaImg },
   { name: "Tikkana", avatar: tikkanaImg },
+];
+
+// Filler circles - smaller, never highlighted, indicate "many more"
+const fillerCircles = [
+  { x: 8, y: 15, size: 0.3 },
+  { x: 92, y: 8, size: 0.25 },
+  { x: 3, y: 75, size: 0.2 },
+  { x: 97, y: 70, size: 0.28 },
+  { x: 35, y: 5, size: 0.22 },
+  { x: 68, y: 95, size: 0.25 },
+  { x: 12, y: 92, size: 0.18 },
+  { x: 88, y: 88, size: 0.2 },
 ];
 
 const Index = () => {
@@ -122,22 +136,39 @@ const Index = () => {
 
         {/* Philosophers honeycomb section - Apple Watch style */}
         <div className="w-full mt-12 md:mt-16 flex justify-center">
-          <div className="relative w-[320px] h-[240px] md:w-[420px] md:h-[300px]">
+          <div className="relative w-[340px] h-[280px] md:w-[480px] md:h-[340px]">
+            {/* Filler circles - smaller, never highlighted */}
+            {fillerCircles.map((filler, index) => (
+              <div
+                key={`filler-${index}`}
+                className="absolute rounded-full bg-muted/30 border border-border/20"
+                style={{
+                  left: `${filler.x}%`,
+                  top: `${filler.y}%`,
+                  width: `${filler.size * 56}px`,
+                  height: `${filler.size * 56}px`,
+                  transform: 'translate(-50%, -50%)',
+                  opacity: 0.25,
+                }}
+              />
+            ))}
+            
+            {/* Main philosopher circles */}
             {philosophers.map((philosopher, index) => {
               const isActive = index === activePhilosopher;
               
-              // Honeycomb positions with varied base sizes
-              // { x%, y%, baseScale (unhighlighted size variation) }
+              // Asymmetric honeycomb positions with varied sizes
               const positions = [
-                { x: 50, y: 45, size: 1 },      // Center - Buddha (largest)
-                { x: 20, y: 20, size: 0.7 },    // Top-left - Vemana
-                { x: 80, y: 20, size: 0.65 },   // Top-right - Kabir
-                { x: 5, y: 50, size: 0.55 },    // Left - Kalidasa
-                { x: 95, y: 50, size: 0.6 },    // Right - Varahamihira
-                { x: 20, y: 80, size: 0.5 },    // Bottom-left - Chanakya
-                { x: 80, y: 80, size: 0.55 },   // Bottom-right - Gita
-                { x: 50, y: 10, size: 0.45 },   // Top - Nannaya
-                { x: 50, y: 90, size: 0.5 },    // Bottom - Tikkana
+                { x: 48, y: 42, size: 1 },      // Buddha - center-ish
+                { x: 72, y: 28, size: 0.85 },   // Vivekananda
+                { x: 25, y: 22, size: 0.7 },    // Vemana
+                { x: 82, y: 55, size: 0.6 },    // Kabir
+                { x: 15, y: 48, size: 0.65 },   // Kalidasa
+                { x: 58, y: 72, size: 0.55 },   // Varahamihira
+                { x: 28, y: 75, size: 0.5 },    // Chanakya
+                { x: 85, y: 78, size: 0.45 },   // Gita
+                { x: 42, y: 12, size: 0.48 },   // Nannaya
+                { x: 12, y: 88, size: 0.42 },   // Tikkana
               ];
               
               const pos = positions[index];
@@ -150,8 +181,8 @@ const Index = () => {
                   style={{
                     left: `${pos.x}%`,
                     top: `${pos.y}%`,
-                    transform: `translate(-50%, -50%) scale(${isActive ? 1.4 : baseSize})`,
-                    opacity: isActive ? 1 : 0.4 + (baseSize * 0.3),
+                    transform: `translate(-50%, -50%) scale(${isActive ? 1.35 : baseSize})`,
+                    opacity: isActive ? 1 : 0.35 + (baseSize * 0.35),
                     zIndex: isActive ? 10 : Math.round(baseSize * 5),
                     transition: 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease-out',
                   }}

@@ -2,10 +2,10 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 
 const painPoints = [
-  { text: "ashamed", align: "left" },
-  { text: "stuck", align: "right" },
-  { text: "scared", align: "left" },
-  { text: "doubting your worth at 2am", align: "right" },
+  { text: "When shame sits heavier than sleep", align: "left" },
+  { text: "When you've tried everything and nothing moved", align: "right" },
+  { text: "When fear whispers louder than hope", align: "left" },
+  { text: "When 2am knows your doubts better than anyone", align: "right" },
 ];
 
 const Index = () => {
@@ -72,15 +72,36 @@ const Index = () => {
 
           {/* Description */}
           <p className="font-body text-muted-foreground text-sm md:text-base leading-relaxed max-w-md mx-auto animate-fade-in-delay">
-            Not advice. Not motivation.<br />
-            Just someone who has sat with the same heaviness,<br />
-            centuries before you.
+            No fixes. No formulas.<br />
+            Just the quiet company of those who carried<br />
+            the same weight — and found words for it.
           </p>
+
+          {/* CTA - below hero */}
+          <button
+            onClick={() => navigate("/chat")}
+            className="mt-10 group relative animate-fade-in-delay-2"
+          >
+            <span className="font-body text-foreground/80 text-sm tracking-wide border-b border-primary/40 pb-1 transition-all duration-300 group-hover:text-primary group-hover:border-primary">
+              sit with the elders
+            </span>
+            <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-muted-foreground/50 text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              ↓
+            </span>
+          </button>
         </div>
 
         {/* Pain points - zigzag layout with scroll animation */}
-        <div className="w-full max-w-xl mx-auto mt-20 space-y-8 px-4">
-          <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-8">
+        <div className="w-full max-w-2xl mx-auto mt-24 space-y-6 px-4 py-16 relative">
+          {/* Dotted background */}
+          <div 
+            className="absolute inset-0 opacity-20"
+            style={{
+              backgroundImage: 'radial-gradient(circle, hsl(var(--muted-foreground)) 1px, transparent 1px)',
+              backgroundSize: '24px 24px'
+            }}
+          />
+          <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-10 relative z-10">
             For when you feel
           </p>
           {painPoints.map((point, index) => (
@@ -89,7 +110,7 @@ const Index = () => {
               ref={(el) => (pointRefs.current[index] = el)}
               data-index={index}
               className={`
-                flex transition-all duration-700 ease-out
+                flex transition-all duration-700 ease-out relative z-10
                 ${point.align === "left" ? "justify-start" : "justify-end"}
                 ${visiblePoints.includes(index) 
                   ? "opacity-100 translate-y-0" 
@@ -98,32 +119,19 @@ const Index = () => {
               `}
               style={{ transitionDelay: `${index * 100}ms` }}
             >
-              <blockquote 
+              <p 
                 className={`
-                  font-body text-foreground/80 text-lg md:text-xl italic
-                  px-6 py-4 border-l-2 border-primary/40 bg-card/20
-                  max-w-xs md:max-w-sm
+                  font-body text-foreground/70 text-base md:text-lg
+                  px-5 py-3 border-l-2 border-primary/30 bg-card/30 backdrop-blur-sm
+                  max-w-sm md:max-w-md
                   ${point.align === "right" ? "border-l-0 border-r-2 text-right" : ""}
                 `}
               >
-                "{point.text}"
-              </blockquote>
+                {point.text}
+              </p>
             </div>
           ))}
         </div>
-
-        {/* CTA */}
-        <button
-          onClick={() => navigate("/chat")}
-          className="mt-14 group relative animate-fade-in-delay-2"
-        >
-          <span className="font-body text-foreground/80 text-sm tracking-wide border-b border-primary/40 pb-1 transition-all duration-300 group-hover:text-primary group-hover:border-primary">
-            sit with the elders
-          </span>
-          <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-muted-foreground/50 text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            ↓
-          </span>
-        </button>
 
         {/* Poets attribution */}
         <div className="mt-20 animate-fade-in-delay-2">

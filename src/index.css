@@ -124,18 +124,32 @@
 }
 
 /* Scrolling animation for philosophers */
+.philosopher-scroll-container {
+  display: flex;
+  width: max-content;
+  animation: scroll-left 30s linear infinite;
+}
+
 @keyframes scroll-left {
   0% {
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-50%);
+    /* 6 philosophers * 112px (w-28) = 672px for mobile, translate by half (2 sets) */
+    transform: translateX(calc(-112px * 12));
   }
 }
 
-.animate-scroll-left {
-  animation: scroll-left 25s linear infinite;
-  will-change: transform;
+@media (min-width: 768px) {
+  @keyframes scroll-left {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      /* 6 philosophers * 144px (w-36) = 864px for desktop, translate by half (2 sets) */
+      transform: translateX(calc(-144px * 12));
+    }
+  }
 }
 
 /* Scrollbar styling */

@@ -22,14 +22,21 @@ const formatMessageContent = (content: string) => {
   let key = 0;
 
   const processLine = (line: string) => {
-    // Handle bold text with **text** or __text__
-    const parts = line.split(/(\*\*[^*]+\*\*|__[^_]+__)/g);
+    // Handle emphasis: **text**, __text__, *_text_*, _*text*_, *text*, _text_
+    const parts = line.split(/(\*\*[^*]+\*\*|__[^_]+__|_\*[^*]+\*_|\*_[^_]+_\*|\*[^*]+\*|_[^_]+_)/g);
     return parts.map((part, i) => {
-      if (part.startsWith('**') && part.endsWith('**')) {
+      // **bold** or __bold__
+      if ((part.startsWith('**') && part.endsWith('**')) || (part.startsWith('__') && part.endsWith('__'))) {
         return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
       }
-      if (part.startsWith('__') && part.endsWith('__')) {
-        return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+      // *_italic/emphasis_* or _*italic/emphasis*_
+      if ((part.startsWith('*_') && part.endsWith('_*')) || (part.startsWith('_*') && part.endsWith('*_'))) {
+        return <em key={i} className="italic font-medium">{part.slice(2, -2)}</em>;
+      }
+      // *italic* or _italic_
+      if ((part.startsWith('*') && part.endsWith('*') && part.length > 2) || 
+          (part.startsWith('_') && part.endsWith('_') && part.length > 2)) {
+        return <em key={i} className="italic">{part.slice(1, -1)}</em>;
       }
       return part;
     });

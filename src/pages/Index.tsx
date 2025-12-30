@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import morelLogo from "@/assets/morel-logo.png";
-import { trackChatButtonClick, trackChatButtonHover } from "@/lib/tracking";
+import { trackChatButtonClick, trackChatButtonHover, trackPageView } from "@/lib/tracking";
 import vemanaImg from "@/assets/philosophers/vemana.png";
 import kabirImg from "@/assets/philosophers/kabir.png";
 import kalidasaImg from "@/assets/philosophers/kalidasa.png";
@@ -68,6 +68,11 @@ const Index = () => {
   const [visiblePoints, setVisiblePoints] = useState<number[]>([]);
   const [activePhilosopher, setActivePhilosopher] = useState(0);
   const pointRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Track page view on mount
+  useEffect(() => {
+    trackPageView('homepage');
+  }, []);
 
   // Cycle through philosophers every 3 seconds
   useEffect(() => {

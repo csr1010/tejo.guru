@@ -1,6 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import morelLogo from "@/assets/morel-logo.png";
+import vemanaImg from "@/assets/philosophers/vemana.png";
+import kabirImg from "@/assets/philosophers/kabir.png";
+import kalidasaImg from "@/assets/philosophers/kalidasa.png";
+import varahamihiraImg from "@/assets/philosophers/varahamihira.png";
+import chanakyaImg from "@/assets/philosophers/chanakya.png";
+import gitaImg from "@/assets/philosophers/gita.png";
 
 const painPoints = [
   { stat: "73%", text: "of adults feel overwhelmed by life decisions weekly" },
@@ -9,12 +15,12 @@ const painPoints = [
 ];
 
 const philosophers = [
-  { name: "Vemana", avatar: "🪷" },
-  { name: "Kabir Das", avatar: "🕉️" },
-  { name: "Kali Das", avatar: "📜" },
-  { name: "Varahamihir", avatar: "⭐" },
-  { name: "Chanakya", avatar: "🦁" },
-  { name: "Gita", avatar: "🙏" },
+  { name: "Vemana", avatar: vemanaImg },
+  { name: "Kabir Das", avatar: kabirImg },
+  { name: "Kalidasa", avatar: kalidasaImg },
+  { name: "Varahamihira", avatar: varahamihiraImg },
+  { name: "Chanakya", avatar: chanakyaImg },
+  { name: "Gita", avatar: gitaImg },
 ];
 
 const Index = () => {
@@ -54,19 +60,19 @@ const Index = () => {
         <div className="w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl animate-breathe" />
       </div>
 
-      <header className="relative z-10 w-full px-6 py-6">
+      <header className="relative z-10 w-full px-4 md:px-6 py-6">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-2">
-            <img src={morelLogo} alt="Morel.guru" className="w-8 h-8" />
-            <span className="font-heading text-xl text-foreground tracking-wide">
-              morel.guru
+            <img src={morelLogo} alt="Moral.guru" className="w-8 h-8" />
+            <span className="font-heading text-2xl md:text-3xl text-foreground tracking-wide">
+              Moral.guru
             </span>
           </div>
         </div>
       </header>
 
       {/* Main content */}
-      <main className="relative z-10 flex-1 flex flex-col items-center px-6 py-12">
+      <main className="relative z-10 flex-1 flex flex-col items-center px-4 md:px-6 py-8 md:py-12">
         <div className="max-w-2xl mx-auto text-center">
           {/* Main heading */}
           <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight animate-fade-in">
@@ -75,7 +81,7 @@ const Index = () => {
           </h1>
 
           {/* Subtle divider */}
-          <div className="my-10 flex items-center justify-center gap-4 animate-fade-in-delay">
+          <div className="my-8 md:my-10 flex items-center justify-center gap-4 animate-fade-in-delay">
             <span className="w-12 h-px bg-border" />
             <span className="text-muted-foreground text-sm">~</span>
             <span className="w-12 h-px bg-border" />
@@ -91,25 +97,28 @@ const Index = () => {
           {/* CTA - below hero */}
           <button
             onClick={() => navigate("/chat")}
-            className="mt-10 group relative animate-fade-in-delay-2"
+            className="mt-10 group relative animate-fade-in-delay-2 border-2 border-foreground px-6 py-3 rounded-lg transition-all duration-300 hover:bg-foreground hover:text-background"
           >
-            <span className="font-body text-foreground text-base md:text-lg tracking-wide pb-1 transition-all duration-300 group-hover:text-primary relative">
+            <span className="font-body text-foreground text-base md:text-lg tracking-wide group-hover:text-background transition-colors duration-300">
               chat now
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
             </span>
           </button>
         </div>
 
         {/* Philosophers scrolling section */}
-        <div className="w-full mt-20 overflow-hidden">
+        <div className="w-full mt-16 md:mt-20 overflow-hidden">
           <div className="flex animate-scroll-left">
             {[...philosophers, ...philosophers, ...philosophers].map((philosopher, index) => (
               <div
                 key={`${philosopher.name}-${index}`}
-                className="flex flex-col items-center mx-8 flex-shrink-0"
+                className="flex flex-col items-center mx-6 md:mx-8 flex-shrink-0"
               >
-                <div className="w-16 h-16 rounded-full bg-card/50 backdrop-blur-sm flex items-center justify-center text-3xl border border-border/30">
-                  {philosopher.avatar}
+                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border border-border/30">
+                  <img 
+                    src={philosopher.avatar} 
+                    alt={philosopher.name}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <span className="font-body text-muted-foreground/70 text-xs mt-2 whitespace-nowrap">
                   {philosopher.name}
@@ -120,7 +129,7 @@ const Index = () => {
         </div>
 
         {/* Pain points - 3 column grid */}
-        <div className="w-full mt-16 py-16 relative">
+        <div className="w-full mt-12 md:mt-16 py-12 md:py-16 relative">
           {/* Dotted background with fade to bottom */}
           <div 
             className="absolute inset-0"
@@ -131,11 +140,11 @@ const Index = () => {
               WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%)'
             }}
           />
-          <div className="max-w-4xl mx-auto px-6 md:px-12">
-            <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-10 relative z-10">
+          <div className="max-w-4xl mx-auto px-2 md:px-12">
+            <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-8 md:mb-10 relative z-10">
               Why this matters
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 relative z-10">
               {painPoints.map((point, index) => (
                 <div
                   key={point.text}
@@ -150,7 +159,7 @@ const Index = () => {
                   `}
                   style={{ transitionDelay: `${index * 100}ms` }}
                 >
-                  <div className="font-body p-6 aspect-square flex flex-col items-center justify-center text-center">
+                  <div className="font-body p-4 md:p-6 aspect-square flex flex-col items-center justify-center text-center">
                     <span className="text-primary text-4xl md:text-5xl font-light">{point.stat}</span>
                     <p className="text-foreground/70 text-sm md:text-base mt-3">{point.text}</p>
                   </div>
@@ -162,13 +171,13 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full bg-foreground text-background px-6 py-12">
+      <footer className="relative z-10 w-full bg-foreground text-background px-4 md:px-6 py-10 md:py-12">
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-col items-center gap-6">
             {/* Logo */}
             <div className="flex items-center gap-2">
-              <img src={morelLogo} alt="Morel.guru" className="w-6 h-6 invert" />
-              <span className="font-heading text-lg tracking-wide">morel.guru</span>
+              <img src={morelLogo} alt="Moral.guru" className="w-6 h-6 invert" />
+              <span className="font-heading text-xl md:text-2xl tracking-wide">Moral.guru</span>
             </div>
             
             {/* Features */}
@@ -191,7 +200,7 @@ const Index = () => {
                 admin@findzo.ai
               </a>
               <p className="font-body text-background/40 text-xs">
-                © 2025 Morel.guru. All rights reserved.
+                © 2025 Moral.guru. All rights reserved.
               </p>
             </div>
           </div>

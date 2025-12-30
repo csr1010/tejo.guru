@@ -73,20 +73,29 @@ const sendTrackingEvent = (type: string): void => {
   const url = `/api/measure/?id=${state.visitorId}&type=${type}`;
   console.log(`[Tracking] Sending: ${type}`, { visitorId: state.visitorId, url });
   
-  // Use fetch with GET to verify response - sendBeacon can't check status
+  if (navigator.sendBeacon) {
+    const success = navigator.sendBeacon(url);
+    console.log(`[Tracking] sendBeacon result: ${success ? 'queued' : 'failed'}`);
+    if (success) {
+      markEventSent(type);
+    }
+    return;
+  }
+  
+  console.log(`[Tracking] Falling back to fetch with keepalive`);
   fetch(url, { 
-    method: 'GET',
+    method: 'POST',
     keepalive: true 
   })
     .then((res) => {
       if (res.ok) {
         markEventSent(type);
-        console.log(`[Tracking] Success: ${type}`);
+        console.log(`[Tracking] Fetch success: ${type}`);
       } else {
-        console.log(`[Tracking] Failed (status ${res.status}): ${type}`);
+        console.log(`[Tracking] Fetch failed (status ${res.status}): ${type}`);
       }
     })
-    .catch(e => console.error('[Tracking] Error:', e));
+    .catch(e => console.error('[Tracking] Fetch error:', e));
 };
 
 export const trackPageView = (page: 'homepage' | 'chatpage'): void => {

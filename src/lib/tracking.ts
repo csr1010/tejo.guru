@@ -52,27 +52,50 @@ const setTrackingState = (state: TrackingState): void => {
   }
 };
 
+const markEventSent = (type: string): void => {
+  const state = getTrackingState();
+  if (!state.sentEvents.includes(type)) {
+    state.sentEvents.push(type);
+    setTrackingState(state);
+    console.log(`[Tracking] Marked as sent: ${type}`);
+  }
+};
+
 const sendTrackingEvent = (type: string): void => {
   const state = getTrackingState();
   
   // Dedupe: skip if already sent
-  if (state.sentEvents.includes(type)) return;
-  
-  // Mark as sent
-  state.sentEvents.push(type);
-  setTrackingState(state);
-  
-  const url = `/api/measure/?id=${state.visitorId}&type=${type}`;
-  
-  if (navigator.sendBeacon) {
-    navigator.sendBeacon(url);
+  if (state.sentEvents.includes(type)) {
+    console.log(`[Tracking] Skipped (already sent): ${type}`);
     return;
   }
   
+  const url = `/api/measure/?id=${state.visitorId}&type=${type}`;
+  console.log(`[Tracking] Sending: ${type}`, { visitorId: state.visitorId, url });
+  
+  if (navigator.sendBeacon) {
+    const success = navigator.sendBeacon(url);
+    console.log(`[Tracking] sendBeacon result: ${success ? 'queued' : 'failed'}`);
+    if (success) {
+      markEventSent(type);
+    }
+    return;
+  }
+  
+  console.log(`[Tracking] Falling back to fetch with keepalive`);
   fetch(url, { 
     method: 'POST',
     keepalive: true 
-  }).catch(e => console.error('Error tracking:', e));
+  })
+    .then((res) => {
+      if (res.ok) {
+        markEventSent(type);
+        console.log(`[Tracking] Fetch success: ${type}`);
+      } else {
+        console.log(`[Tracking] Fetch failed (status ${res.status}): ${type}`);
+      }
+    })
+    .catch(e => console.error('[Tracking] Fetch error:', e));
 };
 
 export const trackPageView = (page: 'homepage' | 'chatpage'): void => {

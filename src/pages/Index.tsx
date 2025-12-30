@@ -32,33 +32,34 @@ const philosophers = [
 ];
 
 // Filler circles - smaller, never highlighted, indicate "many more"
+// Colors: soft pastels - amber, rose, sky, emerald, violet, orange
 const fillerCircles = [
   // Outer edges
-  { x: 5, y: 12, size: 0.28 },
-  { x: 95, y: 10, size: 0.22 },
-  { x: 2, y: 65, size: 0.18 },
-  { x: 98, y: 42, size: 0.24 },
-  { x: 8, y: 35, size: 0.2 },
-  { x: 92, y: 92, size: 0.22 },
-  { x: 5, y: 92, size: 0.16 },
-  { x: 75, y: 8, size: 0.18 },
+  { x: 5, y: 12, size: 0.28, color: 'hsl(38 70% 60% / 0.4)' },
+  { x: 95, y: 10, size: 0.22, color: 'hsl(340 60% 65% / 0.35)' },
+  { x: 2, y: 65, size: 0.18, color: 'hsl(200 70% 60% / 0.4)' },
+  { x: 98, y: 42, size: 0.24, color: 'hsl(150 50% 55% / 0.35)' },
+  { x: 8, y: 35, size: 0.2, color: 'hsl(270 50% 65% / 0.4)' },
+  { x: 92, y: 92, size: 0.22, color: 'hsl(25 70% 60% / 0.35)' },
+  { x: 5, y: 92, size: 0.16, color: 'hsl(38 65% 58% / 0.4)' },
+  { x: 75, y: 8, size: 0.18, color: 'hsl(180 50% 55% / 0.35)' },
   // Fill gaps
-  { x: 35, y: 32, size: 0.22 },
-  { x: 65, y: 45, size: 0.2 },
-  { x: 38, y: 58, size: 0.18 },
-  { x: 78, y: 68, size: 0.16 },
-  { x: 18, y: 62, size: 0.2 },
-  { x: 52, y: 92, size: 0.24 },
-  { x: 88, y: 18, size: 0.16 },
-  { x: 62, y: 18, size: 0.14 },
-  { x: 32, y: 92, size: 0.18 },
-  { x: 72, y: 88, size: 0.14 },
-  { x: 45, y: 28, size: 0.16 },
-  { x: 22, y: 42, size: 0.14 },
-  { x: 68, y: 58, size: 0.12 },
-  { x: 92, y: 62, size: 0.18 },
-  { x: 8, y: 78, size: 0.14 },
-  { x: 48, y: 82, size: 0.12 },
+  { x: 35, y: 32, size: 0.22, color: 'hsl(340 55% 62% / 0.35)' },
+  { x: 65, y: 45, size: 0.2, color: 'hsl(45 70% 60% / 0.4)' },
+  { x: 38, y: 58, size: 0.18, color: 'hsl(200 60% 58% / 0.35)' },
+  { x: 78, y: 68, size: 0.16, color: 'hsl(150 55% 52% / 0.4)' },
+  { x: 18, y: 62, size: 0.2, color: 'hsl(280 45% 62% / 0.35)' },
+  { x: 52, y: 92, size: 0.24, color: 'hsl(20 65% 58% / 0.4)' },
+  { x: 88, y: 18, size: 0.16, color: 'hsl(38 60% 55% / 0.35)' },
+  { x: 62, y: 18, size: 0.14, color: 'hsl(350 55% 60% / 0.4)' },
+  { x: 32, y: 92, size: 0.18, color: 'hsl(190 55% 55% / 0.35)' },
+  { x: 72, y: 88, size: 0.14, color: 'hsl(160 50% 50% / 0.4)' },
+  { x: 45, y: 28, size: 0.16, color: 'hsl(260 50% 60% / 0.35)' },
+  { x: 22, y: 42, size: 0.14, color: 'hsl(30 60% 55% / 0.4)' },
+  { x: 68, y: 58, size: 0.12, color: 'hsl(38 65% 58% / 0.35)' },
+  { x: 92, y: 62, size: 0.18, color: 'hsl(320 50% 60% / 0.4)' },
+  { x: 8, y: 78, size: 0.14, color: 'hsl(210 55% 58% / 0.35)' },
+  { x: 48, y: 82, size: 0.12, color: 'hsl(140 50% 52% / 0.4)' },
 ];
 
 const Index = () => {
@@ -155,17 +156,18 @@ const Index = () => {
         {/* Philosophers honeycomb section - Apple Watch style */}
         <div className="w-full mt-12 md:mt-16 flex justify-center">
           <div className="relative w-[340px] h-[280px] md:w-[480px] md:h-[340px]">
-            {/* Filler circles - small yellow filled circles */}
+            {/* Filler circles - small pleasant colored circles */}
             {fillerCircles.map((filler, index) => (
               <div
                 key={`filler-${index}`}
-                className="absolute rounded-full bg-primary/40"
+                className="absolute rounded-full"
                 style={{
                   left: `${filler.x}%`,
                   top: `${filler.y}%`,
                   width: `${filler.size * 48}px`,
                   height: `${filler.size * 48}px`,
                   transform: 'translate(-50%, -50%)',
+                  backgroundColor: filler.color,
                 }}
               />
             ))}

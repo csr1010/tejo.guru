@@ -75,7 +75,7 @@ const Chat = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/morel/chat", {
+      const response = await fetch("https://nriroots-production.up.railway.app/api/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

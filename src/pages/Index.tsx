@@ -9,9 +9,9 @@ import chanakyaImg from "@/assets/philosophers/chanakya.png";
 import gitaImg from "@/assets/philosophers/gita.png";
 
 const painPoints = [
-  { stat: "73%", text: "of adults feel overwhelmed by life decisions weekly" },
-  { stat: "68%", text: "report feeling disconnected from purpose or meaning" },
-  { stat: "82%", text: "wish they had a wise mentor to guide them" },
+  { stat: "61%", text: "of working adults report feeling overwhelmed by everyday decisions" },
+  { stat: "67%", text: "say they go through most days without a strong sense of meaning" },
+  { stat: "82%", text: "wish they had someone older and wiser to talk to when life feels heavy" },
 ];
 
 const philosophers = [

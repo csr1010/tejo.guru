@@ -70,28 +70,47 @@ const sendTrackingEvent = (type: string): void => {
     return;
   }
   
-  const url = `/api/measure/?id=${state.visitorId}&type=${type}`;
-  console.log(`[Tracking] Sending via fetch POST: ${type}`, { visitorId: state.visitorId, url });
+  const domain = window.location.hostname;
+  const payload = JSON.stringify({
+    id: state.visitorId,
+    type: type,
+    domain: domain
+  });
   
-  fetch(url, { 
-    method: 'POST',
-    keepalive: true,
-    headers: {
-      'Content-Type': 'application/json'
+  console.log(`[Tracking] Sending via sendBeacon: ${type}`, { visitorId: state.visitorId, domain, payload });
+  
+  if (navigator.sendBeacon) {
+    const success = navigator.sendBeacon('/api/measure', payload);
+    console.log(`[Tracking] sendBeacon result: ${success ? 'queued' : 'failed'}`);
+    if (success) {
+      markEventSent(type);
+      console.log(`[Tracking] Success: ${type} - marked as sent`);
+    } else {
+      console.log(`[Tracking] Failed: ${type} - will retry next time`);
     }
-  })
-    .then((res) => {
-      console.log(`[Tracking] Response status: ${res.status} ${res.statusText}`);
-      if (res.ok) {
-        markEventSent(type);
-        console.log(`[Tracking] Success: ${type} - marked as sent`);
-      } else {
-        console.log(`[Tracking] Failed (status ${res.status}): ${type} - will retry next time`);
-      }
+  } else {
+    console.log(`[Tracking] sendBeacon not available, falling back to fetch`);
+    fetch('/api/measure', { 
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: payload
     })
-    .catch(e => {
-      console.error(`[Tracking] Network error for ${type}:`, e);
-    });
+      .then((res) => {
+        console.log(`[Tracking] Response status: ${res.status} ${res.statusText}`);
+        if (res.ok) {
+          markEventSent(type);
+          console.log(`[Tracking] Success: ${type} - marked as sent`);
+        } else {
+          console.log(`[Tracking] Failed (status ${res.status}): ${type} - will retry next time`);
+        }
+      })
+      .catch(e => {
+        console.error(`[Tracking] Network error for ${type}:`, e);
+      });
+  }
 };
 
 export const trackPageView = (page: 'homepage' | 'chatpage'): void => {

@@ -71,16 +71,18 @@ const sendTrackingEvent = (type: string): void => {
   }
   
   const domain = window.location.hostname;
-  const payload = JSON.stringify({
+  const payload = {
     id: state.visitorId,
     type: type,
     domain: domain
-  });
+  };
   
   console.log(`[Tracking] Sending via sendBeacon: ${type}`, { visitorId: state.visitorId, domain, payload });
   
   if (navigator.sendBeacon) {
-    const success = navigator.sendBeacon('/api/measure', payload);
+    // Use Blob with content-type to ensure server receives JSON
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    const success = navigator.sendBeacon('/api/measure', blob);
     console.log(`[Tracking] sendBeacon result: ${success ? 'queued' : 'failed'}`);
     if (success) {
       markEventSent(type);
@@ -96,7 +98,7 @@ const sendTrackingEvent = (type: string): void => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: payload
+      body: JSON.stringify(payload)
     })
       .then((res) => {
         console.log(`[Tracking] Response status: ${res.status} ${res.statusText}`);

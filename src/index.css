@@ -43,6 +43,7 @@
     --earth-deep: 25 20% 12%;
     --cream-soft: 40 35% 92%;
     --amber-muted: 35 30% 40%;
+    --footer-bg: 30 15% 5%;
 
     --font-heading: 'Spectral', serif;
     --font-body: 'Cutive Mono', monospace;
@@ -128,12 +129,13 @@
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-33.33%);
+    transform: translateX(-50%);
   }
 }
 
 .animate-scroll-left {
-  animation: scroll-left 20s linear infinite;
+  animation: scroll-left 25s linear infinite;
+  will-change: transform;
 }
 
 /* Scrollbar styling */

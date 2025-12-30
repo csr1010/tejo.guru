@@ -190,26 +190,24 @@ const Chat = () => {
       </main>
 
       {/* Input area */}
-      <footer className="relative z-10 border-t border-border/50 px-6 py-4">
+      <footer className="relative z-10 border-t border-border/50 px-4 md:px-6 py-4">
         <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
-          <div className="flex items-end gap-3">
-            <div className="flex-1 relative">
-              <textarea
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="what's on your heart..."
-                rows={1}
-                className="w-full bg-secondary/50 border border-border/50 rounded-lg px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all"
-                style={{ minHeight: "48px", maxHeight: "120px" }}
-                disabled={isLoading}
-              />
-            </div>
+          <div className="relative flex items-center bg-card/50 border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
+            <textarea
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="what's on your heart..."
+              rows={1}
+              className="flex-1 bg-transparent px-4 py-4 font-body text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none"
+              style={{ minHeight: "52px", maxHeight: "120px" }}
+              disabled={isLoading}
+            />
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
-              className="p-3 bg-primary/20 border border-primary/30 rounded-lg text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              className="m-2 p-3 bg-primary/20 rounded-lg text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex-shrink-0"
             >
               <Send className="w-4 h-4" />
             </button>

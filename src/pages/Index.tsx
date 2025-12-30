@@ -1,11 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
+import morelLogo from "@/assets/morel-logo.png";
 
 const painPoints = [
-  { text: "When shame sits heavier than sleep", align: "left" },
-  { text: "When you've tried everything and nothing moved", align: "right" },
-  { text: "When fear whispers louder than hope", align: "left" },
-  { text: "When 2am knows your doubts better than anyone", align: "right" },
+  { stat: "73%", text: "of adults feel overwhelmed by life decisions at least once a week", align: "left" },
+  { stat: "68%", text: "report feeling disconnected from purpose or meaning", align: "right" },
+  { stat: "82%", text: "wish they had a wise mentor to guide them through challenges", align: "left" },
+  { stat: "91%", text: "believe ancient wisdom could help solve modern problems", align: "right" },
 ];
 
 const Index = () => {
@@ -45,11 +46,13 @@ const Index = () => {
         <div className="w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl animate-breathe" />
       </div>
 
-      {/* Header */}
       <header className="relative z-10 w-full px-6 py-6">
         <div className="max-w-4xl mx-auto">
-          <div className="font-heading text-xl text-foreground tracking-wide">
-            morel.guru
+          <div className="flex items-center gap-2">
+            <img src={morelLogo} alt="Morel.guru" className="w-8 h-8" />
+            <span className="font-heading text-xl text-foreground tracking-wide">
+              morel.guru
+            </span>
           </div>
         </div>
       </header>
@@ -72,9 +75,9 @@ const Index = () => {
 
           {/* Description */}
           <p className="font-body text-muted-foreground text-sm md:text-base leading-relaxed max-w-md mx-auto animate-fade-in-delay">
-            No fixes. No formulas.<br />
-            Just the quiet company of those who carried<br />
-            the same weight — and found words for it.
+            Your AI companion that applies timeless wisdom<br />
+            from ancient philosophers to guide you through<br />
+            the challenges of modern life.
           </p>
 
           {/* CTA - below hero */}
@@ -82,11 +85,9 @@ const Index = () => {
             onClick={() => navigate("/chat")}
             className="mt-10 group relative animate-fade-in-delay-2"
           >
-            <span className="font-body text-foreground/80 text-sm tracking-wide border-b border-primary/40 pb-1 transition-all duration-300 group-hover:text-primary group-hover:border-primary">
-              sit with the elders
-            </span>
-            <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-muted-foreground/50 text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-              ↓
+            <span className="font-body text-foreground text-base md:text-lg tracking-wide pb-1 transition-all duration-300 group-hover:text-primary relative">
+              chat now
+              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
             </span>
           </button>
         </div>
@@ -102,7 +103,7 @@ const Index = () => {
             }}
           />
           <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-10 relative z-10">
-            For when you feel
+            Why this matters
           </p>
           {painPoints.map((point, index) => (
             <div
@@ -119,16 +120,16 @@ const Index = () => {
               `}
               style={{ transitionDelay: `${index * 100}ms` }}
             >
-              <p 
+              <div 
                 className={`
-                  font-body text-foreground/70 text-base md:text-lg
-                  px-5 py-3 border-l-2 border-primary/30 bg-card/30 backdrop-blur-sm
+                  font-body px-5 py-4 border-l-2 border-primary/30 bg-card/30 backdrop-blur-sm
                   max-w-sm md:max-w-md
                   ${point.align === "right" ? "border-l-0 border-r-2 text-right" : ""}
                 `}
               >
-                {point.text}
-              </p>
+                <span className="text-primary text-2xl md:text-3xl font-heading font-bold">{point.stat}</span>
+                <p className="text-foreground/70 text-sm md:text-base mt-1">{point.text}</p>
+              </div>
             </div>
           ))}
         </div>

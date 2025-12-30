@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Send } from "lucide-react";
+import { Send } from "lucide-react";
+import morelLogo from "@/assets/morel-logo.png";
 
 interface Message {
   role: "user" | "assistant";
@@ -19,14 +20,38 @@ interface ConversationState {
   totalExchanges?: number;
 }
 
+const STORAGE_KEY = "moral_guru_chat";
+
 const Chat = () => {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return parsed.messages || [];
+    }
+    return [];
+  });
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [conversationState, setConversationState] = useState<ConversationState | null>(null);
+  const [conversationState, setConversationState] = useState<ConversationState | null>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return parsed.conversationState || null;
+    }
+    return null;
+  });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Save to localStorage whenever messages or conversationState change
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      messages,
+      conversationState
+    }));
+  }, [messages, conversationState]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -107,17 +132,17 @@ const Chat = () => {
       <div className="noise-overlay" />
 
       {/* Header */}
-      <header className="relative z-10 border-b border-border/50 px-6 py-4">
-        <div className="max-w-2xl mx-auto flex items-center gap-4">
+      <header className="relative z-10 border-b border-border/50 px-4 md:px-6 py-4">
+        <div className="max-w-2xl mx-auto">
           <button
             onClick={() => navigate("/")}
-            className="text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <img src={morelLogo} alt="Moral.guru" className="w-8 h-8" />
+            <span className="font-heading text-xl md:text-2xl text-foreground tracking-wide">
+              Moral.guru
+            </span>
           </button>
-          <span className="font-heading text-lg text-foreground/80">
-            a quiet conversation
-          </span>
         </div>
       </header>
 

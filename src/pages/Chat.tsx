@@ -13,6 +13,83 @@ interface Message {
   }>;
 }
 
+// Format message content with support for bold, quotes/verses, and new lines
+const formatMessageContent = (content: string) => {
+  const lines = content.split('\n');
+  const elements: JSX.Element[] = [];
+  let inQuote = false;
+  let quoteLines: string[] = [];
+  let key = 0;
+
+  const processLine = (line: string) => {
+    // Handle bold text with **text** or __text__
+    const parts = line.split(/(\*\*[^*]+\*\*|__[^_]+__)/g);
+    return parts.map((part, i) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+      }
+      if (part.startsWith('__') && part.endsWith('__')) {
+        return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+      }
+      return part;
+    });
+  };
+
+  const flushQuote = () => {
+    if (quoteLines.length > 0) {
+      elements.push(
+        <blockquote 
+          key={key++} 
+          className="my-3 pl-3 border-l-2 border-primary/40 bg-primary/5 py-2 pr-3 rounded-r-lg italic text-foreground/80"
+        >
+          {quoteLines.map((ql, i) => (
+            <span key={i} className="block leading-relaxed">
+              {processLine(ql.replace(/^[">]\s*/, ''))}
+            </span>
+          ))}
+        </blockquote>
+      );
+      quoteLines = [];
+    }
+    inQuote = false;
+  };
+
+  lines.forEach((line, index) => {
+    const trimmedLine = line.trim();
+    
+    // Check if line is a quote (starts with > or ")
+    const isQuoteLine = trimmedLine.startsWith('>') || 
+      (trimmedLine.startsWith('"') && !trimmedLine.endsWith('"')) ||
+      (inQuote && trimmedLine.length > 0 && !trimmedLine.match(/^[A-Z]/));
+    
+    // Detect verse-like content (short lines, possibly with punctuation patterns)
+    const isVerseLike = trimmedLine.length > 0 && 
+      trimmedLine.length < 80 && 
+      (trimmedLine.includes('।') || trimmedLine.includes('॥') || 
+       (lines.length > 3 && lines.filter(l => l.trim().length > 0 && l.trim().length < 60).length > lines.length / 2));
+
+    if (isQuoteLine || (inQuote && trimmedLine.length > 0)) {
+      inQuote = true;
+      quoteLines.push(line);
+    } else {
+      flushQuote();
+      
+      if (trimmedLine.length === 0) {
+        elements.push(<br key={key++} />);
+      } else {
+        elements.push(
+          <span key={key++} className="block leading-relaxed">
+            {processLine(line)}
+          </span>
+        );
+      }
+    }
+  });
+
+  flushQuote();
+  return elements;
+};
+
 interface ConversationState {
   history: Array<{ role: string; content: string }>;
   workingMemory: string;
@@ -173,9 +250,12 @@ const Chat = () => {
                     ? "bg-primary text-primary-foreground rounded-br-md" 
                     : "bg-muted/60 text-foreground rounded-bl-md"
                 }`}>
-                  <p className="font-body text-sm leading-relaxed whitespace-pre-wrap">
-                    {message.content}
-                  </p>
+                  <div className="font-body text-sm">
+                    {message.role === "user" 
+                      ? <p className="leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                      : formatMessageContent(message.content)
+                    }
+                  </div>
                 </div>
               </div>
             </div>

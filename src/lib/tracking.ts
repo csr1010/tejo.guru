@@ -79,10 +79,12 @@ const sendTrackingEvent = (type: string): void => {
   
   console.log(`[Tracking] Sending via sendBeacon: ${type}`, { visitorId: state.visitorId, domain, payload });
   
+  const API_URL = 'https://nriroots-production.up.railway.app/api/measure';
+  
   if (navigator.sendBeacon) {
     // Use Blob with content-type to ensure server receives JSON
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-    const success = navigator.sendBeacon('/api/measure', blob);
+    const success = navigator.sendBeacon(API_URL, blob);
     console.log(`[Tracking] sendBeacon result: ${success ? 'queued' : 'failed'}`);
     if (success) {
       markEventSent(type);
@@ -92,7 +94,7 @@ const sendTrackingEvent = (type: string): void => {
     }
   } else {
     console.log(`[Tracking] sendBeacon not available, falling back to fetch`);
-    fetch('/api/measure', { 
+    fetch(API_URL, {
       method: 'POST',
       keepalive: true,
       headers: {

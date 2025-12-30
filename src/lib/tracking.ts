@@ -2,15 +2,13 @@ const STORAGE_KEY = 'moral_guru_tracking';
 
 interface TrackingState {
   visitorId: string;
-  chatButtonClicked: boolean;
-  chatButtonHovered: boolean;
+  sentEvents: string[]; // Array of event types already sent
 }
 
 const generateVisitorId = (): string => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
   }
-  // Fallback for older browsers
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = Math.random() * 16 | 0;
     const v = c === 'x' ? r : (r & 0x3 | 0x8);
@@ -23,20 +21,24 @@ const getTrackingState = (): TrackingState => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       const state = JSON.parse(stored);
-      // Ensure visitorId exists
       if (!state.visitorId) {
         state.visitorId = generateVisitorId();
-        setTrackingState(state);
       }
+      if (!state.sentEvents) {
+        state.sentEvents = [];
+        // Migrate old format
+        if (state.chatButtonClicked) state.sentEvents.push('click');
+        if (state.chatButtonHovered) state.sentEvents.push('hover');
+      }
+      setTrackingState(state);
       return state;
     }
   } catch (e) {
     console.error('Error reading tracking state:', e);
   }
-  const newState = { 
+  const newState: TrackingState = { 
     visitorId: generateVisitorId(), 
-    chatButtonClicked: false, 
-    chatButtonHovered: false 
+    sentEvents: []
   };
   setTrackingState(newState);
   return newState;
@@ -50,16 +52,23 @@ const setTrackingState = (state: TrackingState): void => {
   }
 };
 
-const sendTrackingEvent = (visitorId: string, type: string): void => {
-  const url = `/api/measure/?id=${visitorId}&type=${type}`;
+const sendTrackingEvent = (type: string): void => {
+  const state = getTrackingState();
   
-  // sendBeacon is designed for analytics - survives page navigation
+  // Dedupe: skip if already sent
+  if (state.sentEvents.includes(type)) return;
+  
+  // Mark as sent
+  state.sentEvents.push(type);
+  setTrackingState(state);
+  
+  const url = `/api/measure/?id=${state.visitorId}&type=${type}`;
+  
   if (navigator.sendBeacon) {
     navigator.sendBeacon(url);
     return;
   }
   
-  // Fallback: fetch with keepalive keeps request alive during navigation
   fetch(url, { 
     method: 'POST',
     keepalive: true 
@@ -67,24 +76,13 @@ const sendTrackingEvent = (visitorId: string, type: string): void => {
 };
 
 export const trackPageView = (page: 'homepage' | 'chatpage'): void => {
-  const state = getTrackingState();
-  sendTrackingEvent(state.visitorId, page);
+  sendTrackingEvent(page);
 };
 
 export const trackChatButtonClick = (): void => {
-  const state = getTrackingState();
-  if (state.chatButtonClicked) return;
-  
-  state.chatButtonClicked = true;
-  setTrackingState(state);
-  sendTrackingEvent(state.visitorId, 'click');
+  sendTrackingEvent('click');
 };
 
 export const trackChatButtonHover = (): void => {
-  const state = getTrackingState();
-  if (state.chatButtonHovered) return;
-  
-  state.chatButtonHovered = true;
-  setTrackingState(state);
-  sendTrackingEvent(state.visitorId, 'hover');
+  sendTrackingEvent('hover');
 };

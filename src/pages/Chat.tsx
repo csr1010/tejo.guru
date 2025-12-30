@@ -167,41 +167,17 @@ const Chat = () => {
                 message.role === "user" ? "justify-end" : "justify-start"
               }`}
             >
-              {message.role === "user" ? (
-                <div className="max-w-[80%] md:max-w-[70%]">
-                  <div className="bg-primary text-primary-foreground px-4 py-2.5 rounded-2xl rounded-br-md shadow-sm">
-                    <p className="font-body text-sm leading-relaxed">
-                      {message.content}
-                    </p>
-                  </div>
+              <div className={`max-w-[80%] md:max-w-[70%] ${message.role === "user" ? "" : "max-w-[85%] md:max-w-[75%]"}`}>
+                <div className={`px-4 py-2.5 rounded-2xl shadow-sm ${
+                  message.role === "user" 
+                    ? "bg-primary text-primary-foreground rounded-br-md" 
+                    : "bg-muted/60 text-foreground rounded-bl-md"
+                }`}>
+                  <p className="font-body text-sm leading-relaxed whitespace-pre-wrap">
+                    {message.content}
+                  </p>
                 </div>
-              ) : (
-                <div className="max-w-[85%] md:max-w-[75%] space-y-3">
-                  <div className="bg-muted/60 text-foreground px-4 py-2.5 rounded-2xl rounded-bl-md shadow-sm">
-                    <p className="font-body text-sm leading-relaxed whitespace-pre-wrap">
-                      {message.content}
-                    </p>
-                  </div>
-                  
-                  {message.poems && message.poems.length > 0 && (
-                    <div className="space-y-3 pl-2">
-                      {message.poems.map((poem, pIndex) => (
-                        <div
-                          key={pIndex}
-                          className="bg-primary/10 border-l-2 border-primary/40 px-4 py-3 rounded-r-xl"
-                        >
-                          <p className="font-heading text-foreground/80 text-sm italic leading-relaxed">
-                            {poem.text}
-                          </p>
-                          <cite className="font-body text-muted-foreground text-xs mt-2 block not-italic">
-                            — {poem.poet}
-                          </cite>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+              </div>
             </div>
           ))}
 

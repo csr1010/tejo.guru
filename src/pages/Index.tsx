@@ -3,10 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import morelLogo from "@/assets/morel-logo.png";
 
 const painPoints = [
-  { stat: "73%", text: "of adults feel overwhelmed by life decisions at least once a week", align: "left" },
-  { stat: "68%", text: "report feeling disconnected from purpose or meaning", align: "right" },
-  { stat: "82%", text: "wish they had a wise mentor to guide them through challenges", align: "left" },
-  { stat: "91%", text: "believe ancient wisdom could help solve modern problems", align: "right" },
+  { stat: "73%", text: "of adults feel overwhelmed by life decisions weekly" },
+  { stat: "68%", text: "report feeling disconnected from purpose or meaning" },
+  { stat: "82%", text: "wish they had a wise mentor to guide them" },
 ];
 
 const Index = () => {
@@ -92,8 +91,8 @@ const Index = () => {
           </button>
         </div>
 
-        {/* Pain points - zigzag layout with scroll animation */}
-        <div className="w-full max-w-2xl mx-auto mt-24 space-y-6 px-4 py-16 relative">
+        {/* Pain points - 3 column grid */}
+        <div className="w-full max-w-5xl mx-auto mt-24 px-4 py-16 relative">
           {/* Dotted background */}
           <div 
             className="absolute inset-0 opacity-20"
@@ -105,33 +104,28 @@ const Index = () => {
           <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-10 relative z-10">
             Why this matters
           </p>
-          {painPoints.map((point, index) => (
-            <div
-              key={point.text}
-              ref={(el) => (pointRefs.current[index] = el)}
-              data-index={index}
-              className={`
-                flex transition-all duration-700 ease-out relative z-10
-                ${point.align === "left" ? "justify-start" : "justify-end"}
-                ${visiblePoints.includes(index) 
-                  ? "opacity-100 translate-y-0" 
-                  : "opacity-0 translate-y-8"
-                }
-              `}
-              style={{ transitionDelay: `${index * 100}ms` }}
-            >
-              <div 
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
+            {painPoints.map((point, index) => (
+              <div
+                key={point.text}
+                ref={(el) => (pointRefs.current[index] = el)}
+                data-index={index}
                 className={`
-                  font-body px-5 py-4 border-l-2 border-primary/30 bg-card/30 backdrop-blur-sm
-                  max-w-sm md:max-w-md
-                  ${point.align === "right" ? "border-l-0 border-r-2 text-right" : ""}
+                  transition-all duration-700 ease-out
+                  ${visiblePoints.includes(index) 
+                    ? "opacity-100 translate-y-0" 
+                    : "opacity-0 translate-y-8"
+                  }
                 `}
+                style={{ transitionDelay: `${index * 100}ms` }}
               >
-                <span className="text-primary text-2xl md:text-3xl font-heading font-bold">{point.stat}</span>
-                <p className="text-foreground/70 text-sm md:text-base mt-1">{point.text}</p>
+                <div className="font-body px-5 py-6 border-l-2 border-primary/30 bg-card/30 backdrop-blur-sm h-full text-center md:text-left">
+                  <span className="text-primary text-3xl md:text-4xl font-heading font-bold">{point.stat}</span>
+                  <p className="text-foreground/70 text-sm md:text-base mt-2">{point.text}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
         {/* Poets attribution */}

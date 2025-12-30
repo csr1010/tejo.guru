@@ -33,14 +33,32 @@ const philosophers = [
 
 // Filler circles - smaller, never highlighted, indicate "many more"
 const fillerCircles = [
-  { x: 8, y: 15, size: 0.3 },
-  { x: 92, y: 8, size: 0.25 },
-  { x: 3, y: 75, size: 0.2 },
-  { x: 97, y: 70, size: 0.28 },
-  { x: 35, y: 5, size: 0.22 },
-  { x: 68, y: 95, size: 0.25 },
-  { x: 12, y: 92, size: 0.18 },
-  { x: 88, y: 88, size: 0.2 },
+  // Outer edges
+  { x: 5, y: 12, size: 0.28 },
+  { x: 95, y: 10, size: 0.22 },
+  { x: 2, y: 65, size: 0.18 },
+  { x: 98, y: 42, size: 0.24 },
+  { x: 8, y: 35, size: 0.2 },
+  { x: 92, y: 92, size: 0.22 },
+  { x: 5, y: 92, size: 0.16 },
+  { x: 75, y: 8, size: 0.18 },
+  // Fill gaps
+  { x: 35, y: 32, size: 0.22 },
+  { x: 65, y: 45, size: 0.2 },
+  { x: 38, y: 58, size: 0.18 },
+  { x: 78, y: 68, size: 0.16 },
+  { x: 18, y: 62, size: 0.2 },
+  { x: 52, y: 92, size: 0.24 },
+  { x: 88, y: 18, size: 0.16 },
+  { x: 62, y: 18, size: 0.14 },
+  { x: 32, y: 92, size: 0.18 },
+  { x: 72, y: 88, size: 0.14 },
+  { x: 45, y: 28, size: 0.16 },
+  { x: 22, y: 42, size: 0.14 },
+  { x: 68, y: 58, size: 0.12 },
+  { x: 92, y: 62, size: 0.18 },
+  { x: 8, y: 78, size: 0.14 },
+  { x: 48, y: 82, size: 0.12 },
 ];
 
 const Index = () => {
@@ -137,18 +155,17 @@ const Index = () => {
         {/* Philosophers honeycomb section - Apple Watch style */}
         <div className="w-full mt-12 md:mt-16 flex justify-center">
           <div className="relative w-[340px] h-[280px] md:w-[480px] md:h-[340px]">
-            {/* Filler circles - smaller, never highlighted */}
+            {/* Filler circles - small yellow filled circles */}
             {fillerCircles.map((filler, index) => (
               <div
                 key={`filler-${index}`}
-                className="absolute rounded-full bg-muted/30 border border-border/20"
+                className="absolute rounded-full bg-primary/40"
                 style={{
                   left: `${filler.x}%`,
                   top: `${filler.y}%`,
-                  width: `${filler.size * 56}px`,
-                  height: `${filler.size * 56}px`,
+                  width: `${filler.size * 48}px`,
+                  height: `${filler.size * 48}px`,
                   transform: 'translate(-50%, -50%)',
-                  opacity: 0.25,
                 }}
               />
             ))}

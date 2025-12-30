@@ -50,30 +50,36 @@ const setTrackingState = (state: TrackingState): void => {
   }
 };
 
-export const trackChatButtonClick = async (): Promise<void> => {
+const sendTrackingEvent = (visitorId: string, type: 'click' | 'hover'): void => {
+  const url = `/api/measure/?id=${visitorId}&type=${type}`;
+  
+  // sendBeacon is designed for analytics - survives page navigation
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(url);
+    return;
+  }
+  
+  // Fallback: fetch with keepalive keeps request alive during navigation
+  fetch(url, { 
+    method: 'POST',
+    keepalive: true 
+  }).catch(e => console.error('Error tracking:', e));
+};
+
+export const trackChatButtonClick = (): void => {
   const state = getTrackingState();
   if (state.chatButtonClicked) return;
   
   state.chatButtonClicked = true;
   setTrackingState(state);
-  
-  try {
-    await fetch(`/api/measure/?id=${state.visitorId}&type=click`, { method: 'GET' });
-  } catch (e) {
-    console.error('Error tracking click:', e);
-  }
+  sendTrackingEvent(state.visitorId, 'click');
 };
 
-export const trackChatButtonHover = async (): Promise<void> => {
+export const trackChatButtonHover = (): void => {
   const state = getTrackingState();
   if (state.chatButtonHovered) return;
   
   state.chatButtonHovered = true;
   setTrackingState(state);
-  
-  try {
-    await fetch(`/api/measure/?id=${state.visitorId}&type=hover`, { method: 'GET' });
-  } catch (e) {
-    console.error('Error tracking hover:', e);
-  }
+  sendTrackingEvent(state.visitorId, 'hover');
 };

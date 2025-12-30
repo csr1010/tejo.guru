@@ -26,7 +26,16 @@ const philosophers = [
 const Index = () => {
   const navigate = useNavigate();
   const [visiblePoints, setVisiblePoints] = useState<number[]>([]);
+  const [activePhilosopher, setActivePhilosopher] = useState(0);
   const pointRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Cycle through philosophers every 3 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActivePhilosopher((prev) => (prev + 1) % philosophers.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -105,26 +114,49 @@ const Index = () => {
           </button>
         </div>
 
-        {/* Philosophers scrolling section */}
-        <div className="w-full mt-16 md:mt-20 overflow-hidden">
-          <div className="philosopher-scroll-container">
-            {[...philosophers, ...philosophers, ...philosophers, ...philosophers].map((philosopher, index) => (
-              <div
-                key={`${philosopher.name}-${index}`}
-                className="flex flex-col items-center flex-shrink-0 w-28 md:w-36"
-              >
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border border-border/30">
-                  <img 
-                    src={philosopher.avatar} 
-                    alt={philosopher.name}
-                    className="w-full h-full object-cover"
-                  />
+        {/* Philosophers spotlight section - Apple Watch style */}
+        <div className="w-full mt-12 md:mt-16">
+          <div className="flex items-center justify-center gap-3 md:gap-6">
+            {philosophers.map((philosopher, index) => {
+              const isActive = index === activePhilosopher;
+              const isAdjacent = 
+                index === (activePhilosopher - 1 + philosophers.length) % philosophers.length ||
+                index === (activePhilosopher + 1) % philosophers.length;
+              
+              return (
+                <div
+                  key={philosopher.name}
+                  className="flex flex-col items-center transition-all duration-700 ease-out"
+                  style={{
+                    transform: isActive ? 'scale(1)' : isAdjacent ? 'scale(0.75)' : 'scale(0.55)',
+                    opacity: isActive ? 1 : isAdjacent ? 0.6 : 0.3,
+                  }}
+                >
+                  <div 
+                    className={`rounded-full overflow-hidden border-2 transition-all duration-700 ${
+                      isActive ? 'border-primary/60 shadow-lg shadow-primary/20' : 'border-border/20'
+                    }`}
+                    style={{
+                      width: isActive ? '80px' : '64px',
+                      height: isActive ? '80px' : '64px',
+                    }}
+                  >
+                    <img 
+                      src={philosopher.avatar} 
+                      alt={philosopher.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <span 
+                    className={`font-body text-xs mt-2 whitespace-nowrap transition-all duration-700 ${
+                      isActive ? 'text-foreground/90' : 'text-muted-foreground/50'
+                    }`}
+                  >
+                    {philosopher.name}
+                  </span>
                 </div>
-                <span className="font-body text-muted-foreground/70 text-xs mt-2 whitespace-nowrap">
-                  {philosopher.name}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

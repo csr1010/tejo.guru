@@ -114,32 +114,40 @@ const Index = () => {
           </button>
         </div>
 
-        {/* Philosophers spotlight section - Apple Watch style */}
-        <div className="w-full mt-12 md:mt-16">
-          <div className="flex items-center justify-center gap-3 md:gap-6">
+        {/* Philosophers honeycomb section - Apple Watch style */}
+        <div className="w-full mt-12 md:mt-16 flex justify-center">
+          <div className="relative w-[280px] h-[200px] md:w-[360px] md:h-[240px]">
             {philosophers.map((philosopher, index) => {
               const isActive = index === activePhilosopher;
-              const isAdjacent = 
-                index === (activePhilosopher - 1 + philosophers.length) % philosophers.length ||
-                index === (activePhilosopher + 1) % philosophers.length;
+              
+              // Honeycomb positions (center + surrounding)
+              const positions = [
+                { x: 50, y: 50 },   // Center - Vemana
+                { x: 15, y: 25 },   // Top-left - Kabir
+                { x: 85, y: 25 },   // Top-right - Kalidasa
+                { x: 0, y: 60 },    // Left - Varahamihira
+                { x: 100, y: 60 },  // Right - Chanakya
+                { x: 50, y: 95 },   // Bottom - Gita
+              ];
+              
+              const pos = positions[index];
               
               return (
                 <div
                   key={philosopher.name}
-                  className="flex flex-col items-center transition-all duration-700 ease-out"
+                  className="absolute flex flex-col items-center transition-all duration-500 ease-out will-change-transform"
                   style={{
-                    transform: isActive ? 'scale(1)' : isAdjacent ? 'scale(0.75)' : 'scale(0.55)',
-                    opacity: isActive ? 1 : isAdjacent ? 0.6 : 0.3,
+                    left: `${pos.x}%`,
+                    top: `${pos.y}%`,
+                    transform: `translate(-50%, -50%) scale(${isActive ? 1.3 : 0.85})`,
+                    opacity: isActive ? 1 : 0.5,
+                    zIndex: isActive ? 10 : 1,
                   }}
                 >
                   <div 
-                    className={`rounded-full overflow-hidden border-2 transition-all duration-700 ${
-                      isActive ? 'border-primary/60 shadow-lg shadow-primary/20' : 'border-border/20'
+                    className={`w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden transition-shadow duration-500 ${
+                      isActive ? 'shadow-lg shadow-primary/30 ring-2 ring-primary/50' : ''
                     }`}
-                    style={{
-                      width: isActive ? '80px' : '64px',
-                      height: isActive ? '80px' : '64px',
-                    }}
                   >
                     <img 
                       src={philosopher.avatar} 
@@ -148,8 +156,8 @@ const Index = () => {
                     />
                   </div>
                   <span 
-                    className={`font-body text-xs mt-2 whitespace-nowrap transition-all duration-700 ${
-                      isActive ? 'text-foreground/90' : 'text-muted-foreground/50'
+                    className={`font-body text-[10px] md:text-xs mt-1 whitespace-nowrap transition-opacity duration-500 ${
+                      isActive ? 'opacity-100 text-foreground' : 'opacity-0'
                     }`}
                   >
                     {philosopher.name}

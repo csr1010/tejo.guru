@@ -50,7 +50,7 @@ const setTrackingState = (state: TrackingState): void => {
   }
 };
 
-const sendTrackingEvent = (visitorId: string, type: 'click' | 'hover'): void => {
+const sendTrackingEvent = (visitorId: string, type: string): void => {
   const url = `/api/measure/?id=${visitorId}&type=${type}`;
   
   // sendBeacon is designed for analytics - survives page navigation
@@ -64,6 +64,11 @@ const sendTrackingEvent = (visitorId: string, type: 'click' | 'hover'): void => 
     method: 'POST',
     keepalive: true 
   }).catch(e => console.error('Error tracking:', e));
+};
+
+export const trackPageView = (page: 'homepage' | 'chatpage'): void => {
+  const state = getTrackingState();
+  sendTrackingEvent(state.visitorId, page);
 };
 
 export const trackChatButtonClick = (): void => {

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Send } from "lucide-react";
 import { format } from "date-fns";
 import morelLogo from "@/assets/morel-logo.png";
+import { trackPageView } from "@/lib/tracking";
 
 interface Message {
   role: "user" | "assistant";
@@ -149,6 +150,7 @@ const Chat = () => {
 
   useEffect(() => {
     inputRef.current?.focus();
+    trackPageView('chatpage');
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {

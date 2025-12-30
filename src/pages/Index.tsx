@@ -92,39 +92,43 @@ const Index = () => {
         </div>
 
         {/* Pain points - 3 column grid */}
-        <div className="w-full max-w-5xl mx-auto mt-24 px-4 py-16 relative">
-          {/* Dotted background */}
+        <div className="w-full mt-24 py-16 relative">
+          {/* Dotted background with fade to bottom */}
           <div 
-            className="absolute inset-0 opacity-20"
+            className="absolute inset-0"
             style={{
               backgroundImage: 'radial-gradient(circle, hsl(var(--muted-foreground)) 1px, transparent 1px)',
-              backgroundSize: '24px 24px'
+              backgroundSize: '24px 24px',
+              maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%)'
             }}
           />
-          <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-10 relative z-10">
-            Why this matters
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
-            {painPoints.map((point, index) => (
-              <div
-                key={point.text}
-                ref={(el) => (pointRefs.current[index] = el)}
-                data-index={index}
-                className={`
-                  transition-all duration-700 ease-out
-                  ${visiblePoints.includes(index) 
-                    ? "opacity-100 translate-y-0" 
-                    : "opacity-0 translate-y-8"
-                  }
-                `}
-                style={{ transitionDelay: `${index * 100}ms` }}
-              >
-                <div className="font-body px-5 py-6 border-l-2 border-primary/30 bg-card/30 backdrop-blur-sm h-full text-center md:text-left">
-                  <span className="text-primary text-3xl md:text-4xl font-heading font-bold">{point.stat}</span>
-                  <p className="text-foreground/70 text-sm md:text-base mt-2">{point.text}</p>
+          <div className="max-w-4xl mx-auto px-6 md:px-12">
+            <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-10 relative z-10">
+              Why this matters
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+              {painPoints.map((point, index) => (
+                <div
+                  key={point.text}
+                  ref={(el) => (pointRefs.current[index] = el)}
+                  data-index={index}
+                  className={`
+                    transition-all duration-700 ease-out
+                    ${visiblePoints.includes(index) 
+                      ? "opacity-100 translate-y-0" 
+                      : "opacity-0 translate-y-8"
+                    }
+                  `}
+                  style={{ transitionDelay: `${index * 100}ms` }}
+                >
+                  <div className="font-body p-6 bg-card/30 backdrop-blur-sm aspect-square flex flex-col items-center justify-center text-center">
+                    <span className="text-primary text-4xl md:text-5xl font-heading">{point.stat}</span>
+                    <p className="text-foreground/70 text-sm md:text-base mt-3">{point.text}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
 

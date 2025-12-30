@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import morelLogo from "@/assets/morel-logo.png";
+import { trackChatButtonClick, trackChatButtonHover } from "@/lib/tracking";
 import vemanaImg from "@/assets/philosophers/vemana.png";
 import kabirImg from "@/assets/philosophers/kabir.png";
 import kalidasaImg from "@/assets/philosophers/kalidasa.png";
@@ -144,7 +145,11 @@ const Index = () => {
 
           {/* CTA - below hero */}
           <button
-            onClick={() => navigate("/chat")}
+            onClick={() => {
+              trackChatButtonClick();
+              navigate("/chat");
+            }}
+            onMouseEnter={() => trackChatButtonHover()}
             className="mt-10 group relative animate-fade-in-delay-2 border-2 border-foreground px-6 py-3 rounded-lg transition-all duration-300 hover:bg-foreground hover:text-background"
           >
             <span className="font-body text-foreground text-base md:text-lg tracking-wide group-hover:text-background transition-colors duration-300">

@@ -107,11 +107,11 @@ const Index = () => {
 
         {/* Philosophers scrolling section */}
         <div className="w-full mt-16 md:mt-20 overflow-hidden">
-          <div className="flex animate-scroll-left" style={{ width: 'max-content' }}>
-            {[...philosophers, ...philosophers].map((philosopher, index) => (
+          <div className="philosopher-scroll-container">
+            {[...philosophers, ...philosophers, ...philosophers, ...philosophers].map((philosopher, index) => (
               <div
                 key={`${philosopher.name}-${index}`}
-                className="flex flex-col items-center mx-6 md:mx-8 flex-shrink-0"
+                className="flex flex-col items-center flex-shrink-0 w-28 md:w-36"
               >
                 <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border border-border/30">
                   <img 

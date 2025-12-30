@@ -147,8 +147,8 @@ const Chat = () => {
       </header>
 
       {/* Messages area */}
-      <main className="flex-1 overflow-y-auto px-6 py-8">
-        <div className="max-w-2xl mx-auto space-y-8">
+      <main className="flex-1 overflow-y-auto px-4 md:px-6 py-6">
+        <div className="max-w-2xl mx-auto space-y-3">
           {messages.length === 0 && (
             <div className="text-center py-20 animate-fade-in">
               <p className="font-body text-muted-foreground text-sm leading-relaxed">
@@ -163,36 +163,40 @@ const Chat = () => {
           {messages.map((message, index) => (
             <div
               key={index}
-              className={`animate-fade-in ${
-                message.role === "user" ? "text-right" : "text-left"
+              className={`flex animate-fade-in ${
+                message.role === "user" ? "justify-end" : "justify-start"
               }`}
             >
               {message.role === "user" ? (
-                <div className="inline-block max-w-[85%]">
-                  <p className="font-body text-foreground/90 text-sm leading-relaxed">
-                    {message.content}
-                  </p>
+                <div className="max-w-[80%] md:max-w-[70%]">
+                  <div className="bg-primary text-primary-foreground px-4 py-2.5 rounded-2xl rounded-br-md shadow-sm">
+                    <p className="font-body text-sm leading-relaxed">
+                      {message.content}
+                    </p>
+                  </div>
                 </div>
               ) : (
-                <div className="space-y-4">
-                  <p className="font-body text-foreground/80 text-sm leading-relaxed whitespace-pre-wrap">
-                    {message.content}
-                  </p>
+                <div className="max-w-[85%] md:max-w-[75%] space-y-3">
+                  <div className="bg-muted/60 text-foreground px-4 py-2.5 rounded-2xl rounded-bl-md shadow-sm">
+                    <p className="font-body text-sm leading-relaxed whitespace-pre-wrap">
+                      {message.content}
+                    </p>
+                  </div>
                   
                   {message.poems && message.poems.length > 0 && (
-                    <div className="mt-6 space-y-4">
+                    <div className="space-y-3 pl-2">
                       {message.poems.map((poem, pIndex) => (
-                        <blockquote
+                        <div
                           key={pIndex}
-                          className="border-l-2 border-primary/30 pl-4 py-2"
+                          className="bg-primary/10 border-l-2 border-primary/40 px-4 py-3 rounded-r-xl"
                         >
-                          <p className="font-heading text-foreground/70 text-sm italic leading-relaxed">
+                          <p className="font-heading text-foreground/80 text-sm italic leading-relaxed">
                             {poem.text}
                           </p>
-                          <cite className="font-body text-muted-foreground/60 text-xs mt-2 block not-italic">
+                          <cite className="font-body text-muted-foreground text-xs mt-2 block not-italic">
                             — {poem.poet}
                           </cite>
-                        </blockquote>
+                        </div>
                       ))}
                     </div>
                   )}
@@ -202,10 +206,13 @@ const Chat = () => {
           ))}
 
           {isLoading && (
-            <div className="animate-fade-in">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-breathe" />
-                <span className="font-body text-xs">listening...</span>
+            <div className="flex justify-start animate-fade-in">
+              <div className="bg-muted/60 px-4 py-3 rounded-2xl rounded-bl-md">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-foreground/40 animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="w-2 h-2 rounded-full bg-foreground/40 animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="w-2 h-2 rounded-full bg-foreground/40 animate-bounce" style={{ animationDelay: '300ms' }} />
+                </div>
               </div>
             </div>
           )}

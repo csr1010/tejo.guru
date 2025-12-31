@@ -228,6 +228,12 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
             ? "bg-primary text-primary-foreground rounded-br-md" 
             : "bg-muted/60 text-foreground rounded-bl-md"
         }`}>
+          {/* Show poet name when viewing their verse */}
+          {selectedPoemContent && (
+            <p className="text-xs font-medium text-primary mb-2 pb-1 border-b border-primary/20">
+              {selectedPoemContent.poet}
+            </p>
+          )}
           <div className="font-body text-base">
             {message.role === "user" 
               ? <p className="leading-relaxed whitespace-pre-wrap">{message.content}</p>

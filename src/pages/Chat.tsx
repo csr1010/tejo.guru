@@ -4,14 +4,17 @@ import { Send } from "lucide-react";
 import { format } from "date-fns";
 import morelLogo from "@/assets/morel-logo.png";
 import { trackPageView } from "@/lib/tracking";
-
-// Philosopher images for thinking animation
+// Philosopher images for thinking animation and response avatars
 import buddhaImg from "@/assets/philosophers/buddha.png";
 import vivekanandaImg from "@/assets/philosophers/vivekananda.png";
 import vemanaImg from "@/assets/philosophers/vemana.png";
 import kabirImg from "@/assets/philosophers/kabir.png";
 import chanakyaImg from "@/assets/philosophers/chanakya.png";
 import gitaImg from "@/assets/philosophers/gita.png";
+import kalidasaImg from "@/assets/philosophers/kalidasa.png";
+import nannayaImg from "@/assets/philosophers/nannaya.png";
+import tikkanaImg from "@/assets/philosophers/tikkana.png";
+import varahamihiraImg from "@/assets/philosophers/varahamihira.png";
 
 const thinkingPhilosophers = [
   { name: "Buddha", avatar: buddhaImg },
@@ -22,17 +25,35 @@ const thinkingPhilosophers = [
   { name: "Gita", avatar: gitaImg },
 ];
 
+// Map poet_key to avatar images
+const poetAvatarMap: Record<string, string> = {
+  buddha: buddhaImg,
+  vivekananda: vivekanandaImg,
+  vemana: vemanaImg,
+  kabir: kabirImg,
+  chanakya: chanakyaImg,
+  gita: gitaImg,
+  kalidasa: kalidasaImg,
+  nannaya: nannayaImg,
+  tikkana: tikkanaImg,
+  varahamihira: varahamihiraImg,
+};
+
+interface Poem {
+  id: string;
+  poet: string;
+  poet_key: string;
+  title?: string;
+  text?: string;
+  relevance?: number;
+}
+
 interface Message {
   role: "user" | "assistant";
   content: string;
   timestamp: number;
-  poems?: Array<{
-    text: string;
-    poet: string;
-    relevance?: number;
-  }>;
+  poems?: Poem[];
 }
-
 // Format message content with support for bold, quotes/verses, and new lines
 const formatMessageContent = (content: string) => {
   const lines = content.split('\n');
@@ -267,34 +288,67 @@ const Chat = () => {
             </div>
           )}
 
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              className={`flex animate-fade-in ${
-                message.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
-              <div className={`max-w-[80%] md:max-w-[70%] ${message.role === "user" ? "" : "max-w-[85%] md:max-w-[75%]"}`}>
-                <div className={`px-4 py-3 rounded-2xl shadow-sm ${
-                  message.role === "user" 
-                    ? "bg-primary text-primary-foreground rounded-br-md" 
-                    : "bg-muted/60 text-foreground rounded-bl-md"
-                }`}>
-                  <div className="font-body text-base">
-                    {message.role === "user" 
-                      ? <p className="leading-relaxed whitespace-pre-wrap">{message.content}</p>
-                      : formatMessageContent(message.content)
-                    }
+          {messages.map((message, index) => {
+            // Get unique poet avatars from poems
+            const uniquePoets = message.poems?.reduce((acc, poem) => {
+              if (poem.poet_key && !acc.find(p => p.poet_key === poem.poet_key)) {
+                acc.push({ poet_key: poem.poet_key, poet: poem.poet });
+              }
+              return acc;
+            }, [] as Array<{ poet_key: string; poet: string }>) || [];
+
+            return (
+              <div
+                key={index}
+                className={`flex animate-fade-in ${
+                  message.role === "user" ? "justify-end" : "justify-start"
+                }`}
+              >
+                {/* Poet avatars for assistant messages */}
+                {message.role === "assistant" && uniquePoets.length > 0 && (
+                  <div className="flex flex-col gap-1 mr-2 flex-shrink-0">
+                    {uniquePoets.map((poet) => {
+                      const avatar = poetAvatarMap[poet.poet_key.toLowerCase()];
+                      if (!avatar) return null;
+                      return (
+                        <div
+                          key={poet.poet_key}
+                          className="w-8 h-8 rounded-full overflow-hidden border border-primary/20 shadow-sm"
+                          title={poet.poet}
+                        >
+                          <img
+                            src={avatar}
+                            alt={poet.poet}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
+                )}
+
+                <div className={`max-w-[80%] md:max-w-[70%] ${message.role === "user" ? "" : "max-w-[85%] md:max-w-[75%]"}`}>
+                  <div className={`px-4 py-3 rounded-2xl shadow-sm ${
+                    message.role === "user" 
+                      ? "bg-primary text-primary-foreground rounded-br-md" 
+                      : "bg-muted/60 text-foreground rounded-bl-md"
+                  }`}>
+                    <div className="font-body text-base">
+                      {message.role === "user" 
+                        ? <p className="leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                        : formatMessageContent(message.content)
+                      }
+                    </div>
+                  </div>
+                  <p className={`text-[10px] text-muted-foreground/60 mt-1 px-1 ${
+                    message.role === "user" ? "text-right" : "text-left"
+                  }`}>
+                    {message.timestamp ? format(new Date(message.timestamp), "MMM d, h:mm a") : ""}
+                  </p>
                 </div>
-                <p className={`text-[10px] text-muted-foreground/60 mt-1 px-1 ${
-                  message.role === "user" ? "text-right" : "text-left"
-                }`}>
-                  {message.timestamp ? format(new Date(message.timestamp), "MMM d, h:mm a") : ""}
-                </p>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {isLoading && (
             <div className="flex justify-start animate-fade-in">

@@ -5,6 +5,23 @@ import { format } from "date-fns";
 import morelLogo from "@/assets/morel-logo.png";
 import { trackPageView } from "@/lib/tracking";
 
+// Philosopher images for thinking animation
+import buddhaImg from "@/assets/philosophers/buddha.png";
+import vivekanandaImg from "@/assets/philosophers/vivekananda.png";
+import vemanaImg from "@/assets/philosophers/vemana.png";
+import kabirImg from "@/assets/philosophers/kabir.png";
+import chanakyaImg from "@/assets/philosophers/chanakya.png";
+import gitaImg from "@/assets/philosophers/gita.png";
+
+const thinkingPhilosophers = [
+  { name: "Buddha", avatar: buddhaImg },
+  { name: "Vivekananda", avatar: vivekanandaImg },
+  { name: "Vemana", avatar: vemanaImg },
+  { name: "Kabir", avatar: kabirImg },
+  { name: "Chanakya", avatar: chanakyaImg },
+  { name: "Gita", avatar: gitaImg },
+];
+
 interface Message {
   role: "user" | "assistant";
   content: string;
@@ -281,11 +298,43 @@ const Chat = () => {
 
           {isLoading && (
             <div className="flex justify-start animate-fade-in">
-              <div className="bg-muted/60 px-4 py-3 rounded-2xl rounded-bl-md">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-foreground/40 animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <span className="w-2 h-2 rounded-full bg-foreground/40 animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <span className="w-2 h-2 rounded-full bg-foreground/40 animate-bounce" style={{ animationDelay: '300ms' }} />
+              <div className="bg-muted/60 px-3 py-2.5 rounded-2xl rounded-bl-md">
+                {/* Mini honeycomb thinking animation */}
+                <div className="relative w-16 h-12">
+                  {thinkingPhilosophers.slice(0, 6).map((philosopher, index) => {
+                    // Mini honeycomb positions
+                    const positions = [
+                      { x: 50, y: 50 },  // center
+                      { x: 20, y: 30 },  // top-left
+                      { x: 80, y: 30 },  // top-right
+                      { x: 20, y: 70 },  // bottom-left
+                      { x: 80, y: 70 },  // bottom-right
+                      { x: 50, y: 10 },  // top-center
+                    ];
+                    const pos = positions[index];
+                    
+                    return (
+                      <div
+                        key={philosopher.name}
+                        className="absolute rounded-full overflow-hidden animate-pulse"
+                        style={{
+                          left: `${pos.x}%`,
+                          top: `${pos.y}%`,
+                          transform: 'translate(-50%, -50%)',
+                          width: index === 0 ? '18px' : '12px',
+                          height: index === 0 ? '18px' : '12px',
+                          animationDelay: `${index * 200}ms`,
+                          animationDuration: '1.5s',
+                        }}
+                      >
+                        <img 
+                          src={philosopher.avatar} 
+                          alt={philosopher.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>

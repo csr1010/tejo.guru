@@ -411,9 +411,9 @@ const Chat = () => {
 
           {isLoading && (
             <div className="flex justify-start animate-fade-in">
-              <div className="bg-muted/60 px-3 py-2.5 rounded-2xl rounded-bl-md">
+              <div className="bg-muted/60 px-4 py-3 rounded-2xl rounded-bl-md">
                 {/* Mini honeycomb thinking animation */}
-                <div className="relative w-16 h-12">
+                <div className="relative w-28 h-24">
                   {thinkingPhilosophers.slice(0, 6).map((philosopher, index) => {
                     // Mini honeycomb positions
                     const positions = [
@@ -434,8 +434,8 @@ const Chat = () => {
                           left: `${pos.x}%`,
                           top: `${pos.y}%`,
                           transform: 'translate(-50%, -50%)',
-                          width: index === 0 ? '18px' : '12px',
-                          height: index === 0 ? '18px' : '12px',
+                          width: index === 0 ? '32px' : '22px',
+                          height: index === 0 ? '32px' : '22px',
                           animationDelay: `${index * 200}ms`,
                           animationDuration: '1.5s',
                         }}

@@ -45,6 +45,7 @@ interface Poem {
   poet_key: string;
   title?: string;
   text?: string;
+  meaning?: string;
   relevance?: number;
 }
 
@@ -149,7 +150,7 @@ interface PoetWithPoem {
   poet_key: string;
   poet: string;
   text: string;
-  title: string;
+  meaning: string;
 }
 
 interface MessageBubbleProps {
@@ -165,7 +166,7 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
     : null;
 
   const displayContent = selectedPoemContent 
-    ? `${selectedPoemContent.title ? `**${selectedPoemContent.title}**\n\n` : ''}${selectedPoemContent.text}`
+    ? `${selectedPoemContent.text ? `${selectedPoemContent.text}\n\n` : ''}${selectedPoemContent.meaning ? `_${selectedPoemContent.meaning}_` : ''}`
     : message.content;
 
   return (
@@ -395,11 +396,11 @@ const Chat = () => {
                   poet_key: poem.poet_key, 
                   poet: poem.poet,
                   text: poem.text || '',
-                  title: poem.title || ''
+                  meaning: poem.meaning || ''
                 });
               }
               return acc;
-            }, [] as Array<{ poet_key: string; poet: string; text: string; title: string }>) || [];
+            }, [] as Array<{ poet_key: string; poet: string; text: string; meaning: string }>) || [];
 
             return (
               <MessageBubble

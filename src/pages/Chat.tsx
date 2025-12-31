@@ -275,12 +275,12 @@ const Chat = () => {
               }`}
             >
               <div className={`max-w-[80%] md:max-w-[70%] ${message.role === "user" ? "" : "max-w-[85%] md:max-w-[75%]"}`}>
-                <div className={`px-4 py-2.5 rounded-2xl shadow-sm ${
+                <div className={`px-4 py-3 rounded-2xl shadow-sm ${
                   message.role === "user" 
                     ? "bg-primary text-primary-foreground rounded-br-md" 
                     : "bg-muted/60 text-foreground rounded-bl-md"
                 }`}>
-                  <div className="font-body text-sm">
+                  <div className="font-body text-base">
                     {message.role === "user" 
                       ? <p className="leading-relaxed whitespace-pre-wrap">{message.content}</p>
                       : formatMessageContent(message.content)

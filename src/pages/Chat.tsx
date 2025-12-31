@@ -176,14 +176,14 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
     >
       {/* Avatars for assistant messages */}
       {message.role === "assistant" && (
-        <div className="flex flex-col gap-1 mr-2 flex-shrink-0">
+        <div className="flex flex-col gap-2 mr-3 flex-shrink-0">
           {/* Morel logo - default/main reply */}
           <button
             onClick={() => setSelectedPoet(null)}
-            className={`w-8 h-8 rounded-full overflow-hidden border shadow-sm transition-all ${
+            className={`w-12 h-12 rounded-full overflow-hidden shadow-sm transition-all duration-300 ${
               selectedPoet === null 
-                ? 'border-primary ring-2 ring-primary/30' 
-                : 'border-primary/20 hover:border-primary/40'
+                ? 'opacity-100 scale-105' 
+                : 'opacity-40 blur-[1px] hover:opacity-70 hover:blur-0'
             }`}
             title="Moral.guru's response"
           >
@@ -198,14 +198,15 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
           {poetsWithPoems.map((poet) => {
             const avatar = poetAvatarMap[poet.poet_key.toLowerCase()];
             if (!avatar) return null;
+            const isActive = selectedPoet === poet.poet_key;
             return (
               <button
                 key={poet.poet_key}
                 onClick={() => setSelectedPoet(poet.poet_key)}
-                className={`w-8 h-8 rounded-full overflow-hidden border shadow-sm transition-all ${
-                  selectedPoet === poet.poet_key 
-                    ? 'border-primary ring-2 ring-primary/30' 
-                    : 'border-primary/20 hover:border-primary/40'
+                className={`w-12 h-12 rounded-full overflow-hidden shadow-sm transition-all duration-300 ${
+                  isActive 
+                    ? 'opacity-100 scale-105' 
+                    : 'opacity-40 blur-[1px] hover:opacity-70 hover:blur-0'
                 }`}
                 title={`View ${poet.poet}'s verse`}
               >

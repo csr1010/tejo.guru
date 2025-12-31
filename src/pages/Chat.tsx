@@ -145,6 +145,104 @@ interface ConversationState {
   totalExchanges?: number;
 }
 
+interface PoetWithPoem {
+  poet_key: string;
+  poet: string;
+  text: string;
+  title: string;
+}
+
+interface MessageBubbleProps {
+  message: Message;
+  poetsWithPoems: PoetWithPoem[];
+}
+
+const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
+  const [selectedPoet, setSelectedPoet] = useState<string | null>(null);
+
+  const selectedPoemContent = selectedPoet 
+    ? poetsWithPoems.find(p => p.poet_key === selectedPoet)
+    : null;
+
+  const displayContent = selectedPoemContent 
+    ? `${selectedPoemContent.title ? `**${selectedPoemContent.title}**\n\n` : ''}${selectedPoemContent.text}`
+    : message.content;
+
+  return (
+    <div
+      className={`flex animate-fade-in ${
+        message.role === "user" ? "justify-end" : "justify-start"
+      }`}
+    >
+      {/* Avatars for assistant messages */}
+      {message.role === "assistant" && (
+        <div className="flex flex-col gap-1 mr-2 flex-shrink-0">
+          {/* Morel logo - default/main reply */}
+          <button
+            onClick={() => setSelectedPoet(null)}
+            className={`w-8 h-8 rounded-full overflow-hidden border shadow-sm transition-all ${
+              selectedPoet === null 
+                ? 'border-primary ring-2 ring-primary/30' 
+                : 'border-primary/20 hover:border-primary/40'
+            }`}
+            title="Moral.guru's response"
+          >
+            <img
+              src={morelLogo}
+              alt="Moral.guru"
+              className="w-full h-full object-cover"
+            />
+          </button>
+          
+          {/* Poet avatars */}
+          {poetsWithPoems.map((poet) => {
+            const avatar = poetAvatarMap[poet.poet_key.toLowerCase()];
+            if (!avatar) return null;
+            return (
+              <button
+                key={poet.poet_key}
+                onClick={() => setSelectedPoet(poet.poet_key)}
+                className={`w-8 h-8 rounded-full overflow-hidden border shadow-sm transition-all ${
+                  selectedPoet === poet.poet_key 
+                    ? 'border-primary ring-2 ring-primary/30' 
+                    : 'border-primary/20 hover:border-primary/40'
+                }`}
+                title={`View ${poet.poet}'s verse`}
+              >
+                <img
+                  src={avatar}
+                  alt={poet.poet}
+                  className="w-full h-full object-cover"
+                />
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={`max-w-[80%] md:max-w-[70%] ${message.role === "user" ? "" : "max-w-[85%] md:max-w-[75%]"}`}>
+        <div className={`px-4 py-3 rounded-2xl shadow-sm ${
+          message.role === "user" 
+            ? "bg-primary text-primary-foreground rounded-br-md" 
+            : "bg-muted/60 text-foreground rounded-bl-md"
+        }`}>
+          <div className="font-body text-base">
+            {message.role === "user" 
+              ? <p className="leading-relaxed whitespace-pre-wrap">{message.content}</p>
+              : formatMessageContent(displayContent)
+            }
+          </div>
+        </div>
+        <p className={`text-[10px] text-muted-foreground/60 mt-1 px-1 ${
+          message.role === "user" ? "text-right" : "text-left"
+        }`}>
+          {message.timestamp ? format(new Date(message.timestamp), "MMM d, h:mm a") : ""}
+        </p>
+      </div>
+    </div>
+  );
+};
+
 const STORAGE_KEY = "moral_guru_chat";
 
 const Chat = () => {
@@ -289,64 +387,25 @@ const Chat = () => {
           )}
 
           {messages.map((message, index) => {
-            // Get unique poet avatars from poems
-            const uniquePoets = message.poems?.reduce((acc, poem) => {
+            // Get unique poets with their poems
+            const poetsWithPoems = message.poems?.reduce((acc, poem) => {
               if (poem.poet_key && !acc.find(p => p.poet_key === poem.poet_key)) {
-                acc.push({ poet_key: poem.poet_key, poet: poem.poet });
+                acc.push({ 
+                  poet_key: poem.poet_key, 
+                  poet: poem.poet,
+                  text: poem.text || '',
+                  title: poem.title || ''
+                });
               }
               return acc;
-            }, [] as Array<{ poet_key: string; poet: string }>) || [];
+            }, [] as Array<{ poet_key: string; poet: string; text: string; title: string }>) || [];
 
             return (
-              <div
+              <MessageBubble
                 key={index}
-                className={`flex animate-fade-in ${
-                  message.role === "user" ? "justify-end" : "justify-start"
-                }`}
-              >
-                {/* Poet avatars for assistant messages */}
-                {message.role === "assistant" && uniquePoets.length > 0 && (
-                  <div className="flex flex-col gap-1 mr-2 flex-shrink-0">
-                    {uniquePoets.map((poet) => {
-                      const avatar = poetAvatarMap[poet.poet_key.toLowerCase()];
-                      if (!avatar) return null;
-                      return (
-                        <div
-                          key={poet.poet_key}
-                          className="w-8 h-8 rounded-full overflow-hidden border border-primary/20 shadow-sm"
-                          title={poet.poet}
-                        >
-                          <img
-                            src={avatar}
-                            alt={poet.poet}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                <div className={`max-w-[80%] md:max-w-[70%] ${message.role === "user" ? "" : "max-w-[85%] md:max-w-[75%]"}`}>
-                  <div className={`px-4 py-3 rounded-2xl shadow-sm ${
-                    message.role === "user" 
-                      ? "bg-primary text-primary-foreground rounded-br-md" 
-                      : "bg-muted/60 text-foreground rounded-bl-md"
-                  }`}>
-                    <div className="font-body text-base">
-                      {message.role === "user" 
-                        ? <p className="leading-relaxed whitespace-pre-wrap">{message.content}</p>
-                        : formatMessageContent(message.content)
-                      }
-                    </div>
-                  </div>
-                  <p className={`text-[10px] text-muted-foreground/60 mt-1 px-1 ${
-                    message.role === "user" ? "text-right" : "text-left"
-                  }`}>
-                    {message.timestamp ? format(new Date(message.timestamp), "MMM d, h:mm a") : ""}
-                  </p>
-                </div>
-              </div>
+                message={message}
+                poetsWithPoems={poetsWithPoems}
+              />
             );
           })}
 

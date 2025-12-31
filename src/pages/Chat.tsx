@@ -280,7 +280,7 @@ const Chat = () => {
                     ? "bg-primary text-primary-foreground rounded-br-md" 
                     : "bg-muted/60 text-foreground rounded-bl-md"
                 }`}>
-                  <div className="font-body text-base">
+                  <div className="font-body text-lg">
                     {message.role === "user" 
                       ? <p className="leading-relaxed whitespace-pre-wrap">{message.content}</p>
                       : formatMessageContent(message.content)

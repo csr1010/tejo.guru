@@ -361,12 +361,12 @@ const Chat = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative">
+    <div className="h-screen flex flex-col relative overflow-hidden">
       {/* Noise overlay */}
       <div className="noise-overlay" />
 
       {/* Header */}
-      <header className="relative z-10 border-b border-border/50 px-4 md:px-6 py-4">
+      <header className="relative z-10 border-b border-border/50 px-4 md:px-6 py-4 flex-shrink-0">
         <div className="max-w-2xl mx-auto">
           <button
             onClick={() => navigate("/")}
@@ -381,7 +381,7 @@ const Chat = () => {
       </header>
 
       {/* Messages area */}
-      <main className="flex-1 overflow-y-auto px-4 md:px-6 py-6">
+      <main className="flex-1 overflow-y-auto px-4 md:px-6 py-6 min-h-0">
         <div className="max-w-2xl mx-auto space-y-3">
           {messages.length === 0 && (
             <div className="text-center py-20 animate-fade-in">
@@ -466,7 +466,7 @@ const Chat = () => {
       </main>
 
       {/* Input area */}
-      <footer className="relative z-10 border-t border-border/50 px-4 md:px-6 py-4">
+      <footer className="relative z-10 border-t border-border/50 px-4 md:px-6 py-4 flex-shrink-0 bg-background">
         <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
           <div className="relative flex items-center bg-card/50 border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
             <textarea

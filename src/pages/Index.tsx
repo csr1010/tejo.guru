@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
-import morelLogo from "@/assets/morel-logo-new.png";
+import tejoLogo from "@/assets/tejo-logo.png";
 import { trackChatButtonClick, trackChatButtonHover, trackPageView } from "@/lib/tracking";
 import vemanaImg from "@/assets/philosophers/vemana.png";
 import kabirImg from "@/assets/philosophers/kabir.png";
@@ -119,9 +119,9 @@ const Index = () => {
         <div className="max-w-xl mx-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <img src={morelLogo} alt="Moral.guru" className="w-8 h-8" />
+              <img src={tejoLogo} alt="Tejo" className="w-8 h-8" />
               <span className="font-heading text-2xl md:text-3xl text-foreground tracking-wide">
-                Moral.guru
+                Tejo
               </span>
             </div>
             <button
@@ -292,8 +292,8 @@ const Index = () => {
           <div className="flex flex-col items-center gap-6">
             {/* Logo */}
             <div className="flex items-center gap-2">
-              <img src={morelLogo} alt="Moral.guru" className="w-8 h-8" />
-              <span className="font-heading text-xl md:text-2xl tracking-wide">Moral.guru</span>
+              <img src={tejoLogo} alt="Tejo" className="w-8 h-8" />
+              <span className="font-heading text-xl md:text-2xl tracking-wide">Tejo</span>
             </div>
             
             {/* Features */}
@@ -316,7 +316,7 @@ const Index = () => {
                 admin@findzo.ai
               </a>
               <p className="font-body text-muted-foreground/60 text-xs">
-                © 2025 Moral.guru. All rights reserved.
+                © 2025 Tejo. All rights reserved.
               </p>
             </div>
           </div>

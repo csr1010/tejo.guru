@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Send } from "lucide-react";
 import { format } from "date-fns";
-import morelLogo from "@/assets/morel-logo-new.png";
+import tejoLogo from "@/assets/tejo-logo.png";
 import { trackPageView } from "@/lib/tracking";
 // Philosopher images for thinking animation and response avatars
 import buddhaImg from "@/assets/philosophers/buddha.png";
@@ -178,7 +178,7 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
       {/* Avatars for assistant messages */}
       {message.role === "assistant" && (
         <div className="flex flex-col gap-2 mr-3 flex-shrink-0">
-          {/* Morel logo - default/main reply */}
+          {/* Tejo logo - default/main reply */}
           <button
             onClick={() => setSelectedPoet(null)}
             className={`w-12 h-12 rounded-full overflow-hidden shadow-sm transition-all duration-300 ${
@@ -186,11 +186,11 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
                 ? 'opacity-100 scale-105' 
                 : 'opacity-40 blur-[1px] hover:opacity-70 hover:blur-0'
             }`}
-            title="Moral.guru's response"
+            title="Tejo's response"
           >
             <img
-              src={morelLogo}
-              alt="Moral.guru"
+              src={tejoLogo}
+              alt="Tejo"
               className="w-full h-full object-cover"
             />
           </button>
@@ -251,7 +251,7 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
   );
 };
 
-const STORAGE_KEY = "moral_guru_chat";
+const STORAGE_KEY = "tejo_chat";
 
 const Chat = () => {
   const navigate = useNavigate();
@@ -372,9 +372,9 @@ const Chat = () => {
             onClick={() => navigate("/")}
             className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           >
-            <img src={morelLogo} alt="Moral.guru" className="w-8 h-8" />
+            <img src={tejoLogo} alt="Tejo" className="w-8 h-8" />
             <span className="font-heading text-xl md:text-2xl text-foreground tracking-wide">
-              Moral.guru
+              Tejo
             </span>
           </button>
         </div>

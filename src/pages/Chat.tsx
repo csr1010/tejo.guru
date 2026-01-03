@@ -305,8 +305,8 @@ const MessageBubble = ({ message, poetsWithPoems, onRetry, onLike }: MessageBubb
 };
 
 const STORAGE_KEY = "tejo_conversations";
-const MAX_CONVERSATIONS = 2;
-const MAX_REPLIES_PER_CHAT = 5;
+const MAX_CONVERSATIONS = 1;
+const MAX_REPLIES_PER_CHAT = 3;
 
 interface Conversation {
   id: string;

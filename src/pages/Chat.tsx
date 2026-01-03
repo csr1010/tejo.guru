@@ -489,16 +489,16 @@ const Chat = () => {
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Left Sidebar */}
       <aside className={`
-        fixed md:relative inset-y-0 left-0 z-40 md:z-20
-        ${sidebarOpen ? 'w-64 translate-x-0' : 'w-64 -translate-x-full md:w-0 md:translate-x-0'} 
-        flex-shrink-0 bg-background flex flex-col transition-all duration-300 overflow-hidden
+        fixed lg:relative inset-y-0 left-0 z-40 lg:z-20
+        ${sidebarOpen ? 'w-64 translate-x-0' : 'w-64 -translate-x-full lg:translate-x-0'} 
+        lg:w-64 flex-shrink-0 bg-background flex flex-col transition-all duration-300 overflow-hidden
       `}>
         <div className="p-4 pt-6">
           <button
@@ -531,7 +531,7 @@ const Chat = () => {
               }`}
               onClick={() => {
                 setActiveConversationId(conv.id);
-                if (window.innerWidth < 768) setSidebarOpen(false);
+                if (window.innerWidth < 1024) setSidebarOpen(false);
               }}
             >
               <span className="flex-1 text-sm truncate">{conv.title}</span>
@@ -557,8 +557,8 @@ const Chat = () => {
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Header */}
-        <header className="relative z-10 border-b border-border/50 px-4 md:px-6 py-4 flex-shrink-0">
+        {/* Header - only show hamburger and logo on mobile/tablet */}
+        <header className="relative z-10 border-b border-border/50 lg:border-0 px-4 md:px-6 py-4 flex-shrink-0 lg:hidden">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}

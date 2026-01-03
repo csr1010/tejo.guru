@@ -21,7 +21,7 @@ const FlipText = () => {
       if (displayText.length < currentScenario.length) {
         const timeout = setTimeout(() => {
           setDisplayText(currentScenario.slice(0, displayText.length + 1));
-        }, 50);
+        }, 80);
         return () => clearTimeout(timeout);
       } else {
         const timeout = setTimeout(() => {
@@ -49,9 +49,9 @@ const FlipText = () => {
       className="cursor-pointer group transition-all duration-300 hover:scale-[1.02] w-full max-w-md mx-auto"
     >
       <div className="bg-card/30 backdrop-blur-sm border border-border/50 rounded-2xl px-5 py-4 shadow-lg hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex items-center gap-4">
-        <div className="flex-1 min-h-[3.5rem] flex items-center">
+        <div className="flex-1 min-h-[3.5rem] flex items-start pt-1">
           <p 
-            className="font-body text-foreground/70 text-sm md:text-base leading-relaxed"
+            className="font-body text-foreground/70 text-sm md:text-base leading-relaxed text-left"
             style={{ fontFamily: "'Cutive Mono', monospace" }}
           >
             {displayText}

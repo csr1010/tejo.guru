@@ -115,8 +115,8 @@ const Index = () => {
         <div className="w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl animate-breathe" />
       </div>
 
-      <header className="relative z-10 w-full px-4 md:px-6 py-6">
-        <div className="max-w-2xl mx-auto">
+      <header className="relative z-10 w-full px-6 md:px-8 py-8 md:py-10">
+        <div className="max-w-xl mx-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <img src={morelLogo} alt="Moral.guru" className="w-8 h-8" />

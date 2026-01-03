@@ -451,31 +451,29 @@ const Chat = () => {
       <div className="noise-overlay" />
 
       {/* Left Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-0'} flex-shrink-0 border-r border-border/50 bg-muted/30 flex flex-col transition-all duration-300 overflow-hidden z-20`}>
-        <div className="p-3 border-b border-border/50 flex items-center gap-2">
-          <Button 
+      <aside className={`${sidebarOpen ? 'w-64' : 'w-0'} flex-shrink-0 bg-background flex flex-col transition-all duration-300 overflow-hidden z-20`}>
+        <div className="p-4 pt-6">
+          <button 
             onClick={handleNewChat} 
-            variant="outline" 
-            size="sm" 
-            className="flex-1 justify-start gap-2"
+            className="flex items-center gap-3 px-3 py-2 w-full text-left text-foreground hover:bg-muted/50 rounded-lg transition-colors"
           >
-            <Plus className="w-4 h-4" />
-            New Chat
-          </Button>
+            <Plus className="w-5 h-5" />
+            <span className="text-sm">New chat</span>
+          </button>
         </div>
         
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+        <div className="flex-1 overflow-y-auto px-3 space-y-1">
           {conversations.map((conv) => (
             <div 
               key={conv.id}
-              className={`group flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${
+              className={`group flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-colors ${
                 conv.id === activeConversationId 
-                  ? 'bg-primary/10 text-primary' 
+                  ? 'bg-muted text-foreground' 
                   : 'hover:bg-muted/50 text-muted-foreground'
               }`}
               onClick={() => setActiveConversationId(conv.id)}
             >
-              <MessageSquare className="w-4 h-4 flex-shrink-0" />
+              <MessageSquare className="w-5 h-5 flex-shrink-0" />
               <span className="flex-1 text-sm truncate">{conv.title}</span>
               {conversations.length > 1 && (
                 <button
@@ -492,7 +490,7 @@ const Chat = () => {
           ))}
         </div>
         
-        <div className="p-3 border-t border-border/50 text-xs text-muted-foreground text-center">
+        <div className="p-4 text-xs text-muted-foreground text-center">
           {conversations.length}/{MAX_CONVERSATIONS} chats
         </div>
       </aside>

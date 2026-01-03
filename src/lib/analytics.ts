@@ -1,0 +1,186 @@
+const ANALYTICS_STORAGE_KEY = 'tejo_analytics';
+const SESSION_KEY = 'tejo_session_id';
+
+interface AnalyticsState {
+  sessionId: string;
+  conversationId: string;
+  timestamp: number;
+  messagesByConversation: Record<string, number>;
+  totalLikes: number;
+}
+
+interface AnalyticsStorage {
+  state: AnalyticsState;
+  lastSentHash: string;
+}
+
+let pollingInterval: ReturnType<typeof setInterval> | null = null;
+
+const getSessionId = (): string => {
+  let sessionId = sessionStorage.getItem(SESSION_KEY);
+  if (!sessionId) {
+    sessionId = crypto.randomUUID();
+    sessionStorage.setItem(SESSION_KEY, sessionId);
+  }
+  return sessionId;
+};
+
+const computeHash = (state: Omit<AnalyticsState, 'timestamp'>): string => {
+  const payload = {
+    sid: state.sessionId,
+    cid: state.conversationId,
+    msgs: state.messagesByConversation,
+    likes: state.totalLikes
+  };
+  try {
+    return btoa(JSON.stringify(payload)).slice(0, 32);
+  } catch {
+    // Fallback for non-ASCII
+    return JSON.stringify(payload).slice(0, 32);
+  }
+};
+
+export const getAnalyticsStorage = (): AnalyticsStorage => {
+  try {
+    const stored = localStorage.getItem(ANALYTICS_STORAGE_KEY);
+    if (stored) {
+      return JSON.parse(stored);
+    }
+  } catch (e) {
+    console.error('[Analytics] Error reading storage:', e);
+  }
+  
+  const defaultState: AnalyticsState = {
+    sessionId: getSessionId(),
+    conversationId: '',
+    timestamp: Date.now(),
+    messagesByConversation: {},
+    totalLikes: 0
+  };
+  
+  return {
+    state: defaultState,
+    lastSentHash: ''
+  };
+};
+
+const saveAnalyticsStorage = (storage: AnalyticsStorage): void => {
+  try {
+    localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(storage));
+  } catch (e) {
+    console.error('[Analytics] Error saving storage:', e);
+  }
+};
+
+export const updateAnalytics = (updates: Partial<AnalyticsState>): void => {
+  const storage = getAnalyticsStorage();
+  storage.state = {
+    ...storage.state,
+    ...updates,
+    sessionId: getSessionId(), // Always use current session
+    timestamp: Date.now()
+  };
+  saveAnalyticsStorage(storage);
+  console.log('[Analytics] State updated:', storage.state);
+};
+
+const sendAnalyticsBeacon = (): void => {
+  const storage = getAnalyticsStorage();
+  const { state, lastSentHash } = storage;
+  
+  const currentHash = computeHash({
+    sessionId: state.sessionId,
+    conversationId: state.conversationId,
+    messagesByConversation: state.messagesByConversation,
+    totalLikes: state.totalLikes
+  });
+  
+  // Skip if hash unchanged
+  if (currentHash === lastSentHash) {
+    console.log('[Analytics] Skipped (no changes)');
+    return;
+  }
+  
+  const payload = {
+    sid: state.sessionId,
+    cid: state.conversationId,
+    ts: state.timestamp,
+    msgs: state.messagesByConversation,
+    likes: state.totalLikes,
+    hash: currentHash
+  };
+  
+  const API_URL = 'https://nriroots-production.up.railway.app/api/morel/analytics';
+  
+  console.log('[Analytics] Sending beacon:', payload);
+  
+  if (navigator.sendBeacon) {
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    const success = navigator.sendBeacon(API_URL, blob);
+    
+    if (success) {
+      storage.lastSentHash = currentHash;
+      saveAnalyticsStorage(storage);
+      console.log('[Analytics] Beacon sent successfully');
+    } else {
+      console.log('[Analytics] Beacon failed, will retry');
+    }
+  } else {
+    // Fallback to fetch
+    fetch(API_URL, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(res => {
+        if (res.ok) {
+          storage.lastSentHash = currentHash;
+          saveAnalyticsStorage(storage);
+          console.log('[Analytics] Fetch sent successfully');
+        }
+      })
+      .catch(e => console.error('[Analytics] Fetch error:', e));
+  }
+};
+
+export const startAnalyticsPolling = (): void => {
+  if (pollingInterval) {
+    console.log('[Analytics] Polling already running');
+    return;
+  }
+  
+  console.log('[Analytics] Starting polling (3s interval)');
+  pollingInterval = setInterval(sendAnalyticsBeacon, 3000);
+  
+  // Also send immediately on start
+  sendAnalyticsBeacon();
+};
+
+export const stopAnalyticsPolling = (): void => {
+  if (pollingInterval) {
+    clearInterval(pollingInterval);
+    pollingInterval = null;
+    console.log('[Analytics] Polling stopped');
+  }
+  
+  // Send final beacon before stopping
+  sendAnalyticsBeacon();
+};
+
+// Helper to calculate total likes from conversations
+export const calculateTotalLikes = (conversations: Array<{ messages: Array<{ liked?: boolean }> }>): number => {
+  return conversations.reduce((total, conv) => {
+    return total + conv.messages.filter(m => m.liked).length;
+  }, 0);
+};
+
+// Helper to calculate messages by conversation
+export const calculateMessagesByConversation = (
+  conversations: Array<{ id: string; messages: Array<unknown> }>
+): Record<string, number> => {
+  return conversations.reduce((acc, conv) => {
+    acc[conv.id] = conv.messages.length;
+    return acc;
+  }, {} as Record<string, number>);
+};

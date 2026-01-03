@@ -46,20 +46,20 @@ const FlipText = () => {
   return (
     <div 
       onClick={handleClick}
-      className="cursor-pointer group transition-all duration-300 hover:scale-[1.02] w-full max-w-md mx-auto px-2 md:px-0"
+      className="cursor-pointer group transition-all duration-300 hover:scale-[1.02] w-full max-w-md mx-auto"
     >
-      <div className="bg-card/30 backdrop-blur-sm border border-border/50 rounded-2xl px-3 py-3 md:px-5 md:py-4 shadow-lg hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex items-center gap-3 md:gap-4 h-[68px] md:h-[56px]">
+      <div className="bg-card/30 backdrop-blur-sm border border-border/50 rounded-2xl px-5 py-4 shadow-lg hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex items-center gap-4 h-[72px] md:h-[56px]">
         <div className="flex-1 h-full flex items-center overflow-hidden">
           <p 
-            className="font-body text-foreground/70 text-xs md:text-base leading-snug text-left"
+            className="font-body text-foreground/70 text-sm md:text-base leading-relaxed text-left"
             style={{ fontFamily: "'Cutive Mono', monospace" }}
           >
             {displayText}
-            <span className="inline-block w-0.5 h-3 md:h-4 bg-primary/60 ml-0.5 animate-pulse align-middle" />
+            <span className="inline-block w-0.5 h-4 bg-primary/60 ml-0.5 animate-pulse align-middle" />
           </p>
         </div>
-        <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
-          <Send className="w-4 h-4 md:w-5 md:h-5 text-primary/70 group-hover:text-primary transition-colors" />
+        <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
+          <Send className="w-5 h-5 text-primary/70 group-hover:text-primary transition-colors" />
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Send, Plus, MessageSquare, X, Crown } from "lucide-react";
+import { Send, Plus, X, Crown, Menu } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -486,8 +486,20 @@ const Chat = () => {
       {/* Noise overlay */}
       <div className="noise-overlay" />
 
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Left Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-0'} flex-shrink-0 bg-background flex flex-col transition-all duration-300 overflow-hidden z-20`}>
+      <aside className={`
+        fixed md:relative inset-y-0 left-0 z-40 md:z-20
+        ${sidebarOpen ? 'w-64 translate-x-0' : 'w-64 -translate-x-full md:w-0 md:translate-x-0'} 
+        flex-shrink-0 bg-background flex flex-col transition-all duration-300 overflow-hidden
+      `}>
         <div className="p-4 pt-6">
           <button
             onClick={() => navigate("/")}
@@ -517,7 +529,10 @@ const Chat = () => {
                   ? 'bg-muted text-foreground' 
                   : 'hover:bg-muted/50 text-muted-foreground'
               }`}
-              onClick={() => setActiveConversationId(conv.id)}
+              onClick={() => {
+                setActiveConversationId(conv.id);
+                if (window.innerWidth < 768) setSidebarOpen(false);
+              }}
             >
               <span className="flex-1 text-sm truncate">{conv.title}</span>
               {conversations.length > 1 && (
@@ -549,7 +564,16 @@ const Chat = () => {
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="p-2 hover:bg-muted/50 rounded-lg transition-colors"
             >
-              <MessageSquare className="w-5 h-5" />
+              <Menu className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => navigate("/")}
+              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            >
+              <img src={tejoLogo} alt="Tejo" className="w-7 h-7" />
+              <span className="font-heading text-lg text-foreground tracking-wide">
+                Tejo
+              </span>
             </button>
           </div>
         </header>

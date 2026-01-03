@@ -450,7 +450,7 @@ const Chat = () => {
 
   const handleLike = (messageIndex: number) => {
     setConversations(prev => {
-      const updated = prev.map(conv => {
+      return prev.map(conv => {
         if (conv.id !== activeConversationId) return conv;
         const newMessages = [...conv.messages];
         newMessages[messageIndex] = {
@@ -459,12 +459,7 @@ const Chat = () => {
         };
         return { ...conv, messages: newMessages };
       });
-      
-      // Update analytics with new like count
-      const totalLikes = calculateTotalLikes(updated);
-      updateAnalytics({ totalLikes });
-      
-      return updated;
+      // useEffect watching `conversations` will trigger updateAnalytics
     });
   };
 

@@ -86,9 +86,17 @@ export const updateAnalytics = (updates: Partial<AnalyticsState>): void => {
   const newHash = computeHash(storage.state);
   const dataChanged = oldHash !== newHash;
   
+  // If data changed, clear lastSentHash to force next beacon to send
+  if (dataChanged) {
+    storage.lastSentHash = '';
+  }
+  
   saveAnalyticsStorage(storage);
   console.log('[Analytics] State updated:', { 
     dataChanged, 
+    oldHash,
+    newHash,
+    lastSentHash: storage.lastSentHash,
     conversationId: storage.state.conversationId,
     messages: storage.state.messagesByConversation,
     likes: storage.state.totalLikes 

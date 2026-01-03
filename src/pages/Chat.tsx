@@ -437,8 +437,9 @@ const Chat = () => {
         
         // Update title if it's the first message
         const currentMessages = activeConversation?.messages || [];
-        const newTitle = currentMessages.length === 0 
-          ? userMessage.slice(0, 30) + (userMessage.length > 30 ? "..." : "")
+        const isFirstMessage = currentMessages.length === 0;
+        const newTitle = isFirstMessage 
+          ? userMessage.slice(0, 40) + (userMessage.length > 40 ? "..." : "")
           : activeConversation?.title || "New Chat";
         
         updateActiveConversation({
@@ -451,15 +452,22 @@ const Chat = () => {
       }
     } catch (error) {
       console.error("Chat error:", error);
+      const currentMessages = activeConversation?.messages || [];
+      const isFirstMessage = currentMessages.length === 0;
+      const newTitle = isFirstMessage 
+        ? userMessage.slice(0, 40) + (userMessage.length > 40 ? "..." : "")
+        : activeConversation?.title || "New Chat";
+        
       updateActiveConversation({
-        messages: [...(activeConversation?.messages || []), 
+        messages: [...currentMessages, 
           { role: "user", content: userMessage, timestamp: Date.now() - 1000 },
           {
             role: "assistant",
             content: "I'm having trouble connecting right now. Please try again in a moment.",
             timestamp: Date.now(),
           }
-        ]
+        ],
+        title: newTitle
       });
     } finally {
       setIsLoading(false);

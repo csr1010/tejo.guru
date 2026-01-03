@@ -130,7 +130,7 @@ const Index = () => {
                 navigate("/chat");
               }}
               onMouseEnter={() => trackChatButtonHover()}
-              className="font-body text-sm md:text-base px-4 py-2 rounded-lg bg-[hsl(142,70%,45%)] text-white hover:bg-[hsl(142,70%,40%)] transition-colors"
+              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,50%,32%)] text-white hover:bg-[hsl(142,50%,28%)] transition-colors"
             >
               Chat
             </button>

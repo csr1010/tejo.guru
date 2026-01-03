@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'moral_guru_tracking';
+const STORAGE_KEY = 'tejo_tracking';
 
 interface TrackingState {
   visitorId: string;

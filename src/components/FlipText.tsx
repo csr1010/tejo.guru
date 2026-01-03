@@ -1,144 +1,73 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
 
 const scenarios = [
-  "Feeling lost and lacking motivation",
-  "Working hard but getting no recognition",
-  "Burned out and struggling with stress",
+  "Feeling lost and lacking motivation...",
+  "Working hard but getting no recognition...",
+  "Burned out and struggling with stress...",
 ];
 
-const FlipChar = ({ 
-  char,
-  prevChar,
-  isFlipping,
-  duration,
-}: { 
-  char: string;
-  prevChar: string;
-  isFlipping: boolean;
-  duration: number;
-}) => {
-  const displayChar = char === " " ? "\u00A0" : char;
-  const displayPrevChar = prevChar === " " ? "\u00A0" : prevChar;
-  
-  return (
-    <span
-      className="inline-block relative"
-      style={{ 
-        width: "0.65em",
-        height: "1.4em",
-        perspective: "200px",
-        perspectiveOrigin: "50% 50%",
-      }}
-    >
-      {/* Static bottom half - shows new char */}
-      <span
-        className="absolute inset-0 flex items-end justify-center overflow-hidden bg-primary/10 border-b border-primary/20"
-        style={{ 
-          clipPath: "inset(50% 0 0 0)",
-          borderRadius: "0 0 2px 2px",
-        }}
-      >
-        <span className="translate-y-[30%]">{displayChar}</span>
-      </span>
-      
-      {/* Static top half - shows new char (revealed after flip) */}
-      <span
-        className="absolute inset-0 flex items-start justify-center overflow-hidden bg-primary/10"
-        style={{ 
-          clipPath: "inset(0 0 50% 0)",
-          borderRadius: "2px 2px 0 0",
-        }}
-      >
-        <span className="translate-y-[70%]">{displayChar}</span>
-      </span>
-      
-      {/* Flipping top half - shows old char, flips down */}
-      <span
-        className="absolute inset-0 flex items-start justify-center overflow-hidden bg-primary/15"
-        style={{ 
-          clipPath: "inset(0 0 50% 0)",
-          borderRadius: "2px 2px 0 0",
-          transformOrigin: "50% 100%",
-          transform: isFlipping ? "rotateX(-90deg)" : "rotateX(0deg)",
-          transition: `transform ${duration}ms ease-in`,
-          backfaceVisibility: "hidden",
-        }}
-      >
-        <span className="translate-y-[70%]">{displayPrevChar}</span>
-      </span>
-      
-      {/* Flipping bottom half - shows new char, flips from top */}
-      <span
-        className="absolute inset-0 flex items-end justify-center overflow-hidden bg-primary/15"
-        style={{ 
-          clipPath: "inset(50% 0 0 0)",
-          borderRadius: "0 0 2px 2px",
-          transformOrigin: "50% 0%",
-          transform: isFlipping ? "rotateX(0deg)" : "rotateX(90deg)",
-          transition: `transform ${duration}ms ease-out`,
-          transitionDelay: `${duration * 0.5}ms`,
-          backfaceVisibility: "hidden",
-        }}
-      >
-        <span className="translate-y-[30%]">{displayChar}</span>
-      </span>
-    </span>
-  );
-};
-
 const FlipText = () => {
+  const navigate = useNavigate();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [prevIndex, setPrevIndex] = useState(0);
-  const [isFlipping, setIsFlipping] = useState(false);
-  const [flipKey, setFlipKey] = useState(0);
-
-  const currentText = scenarios[currentIndex];
-  const prevText = scenarios[prevIndex];
-  const maxLength = Math.max(currentText.length, prevText.length);
-
-  // Generate random durations for each character (min 1000ms, max 2000ms)
-  const durations = useMemo(() => {
-    return Array.from({ length: maxLength }).map(() => 
-      1000 + Math.random() * 1000
-    );
-  }, [flipKey, maxLength]);
+  const [displayText, setDisplayText] = useState("");
+  const [isTyping, setIsTyping] = useState(true);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setPrevIndex(currentIndex);
-      setFlipKey(prev => prev + 1);
-      setIsFlipping(true);
-      
-      setTimeout(() => {
+    const currentScenario = scenarios[currentIndex];
+    
+    if (isTyping) {
+      if (displayText.length < currentScenario.length) {
+        const timeout = setTimeout(() => {
+          setDisplayText(currentScenario.slice(0, displayText.length + 1));
+        }, 50);
+        return () => clearTimeout(timeout);
+      } else {
+        // Pause at end of typing
+        const timeout = setTimeout(() => {
+          setIsTyping(false);
+        }, 2000);
+        return () => clearTimeout(timeout);
+      }
+    } else {
+      // Clear and move to next
+      const timeout = setTimeout(() => {
+        setDisplayText("");
         setCurrentIndex((prev) => (prev + 1) % scenarios.length);
-      }, 100);
-      
-      // Reset after longest possible animation
-      setTimeout(() => {
-        setIsFlipping(false);
-      }, 2500);
-    }, 5000);
+        setIsTyping(true);
+      }, 500);
+      return () => clearTimeout(timeout);
+    }
+  }, [displayText, isTyping, currentIndex]);
 
-    return () => clearInterval(interval);
-  }, [currentIndex]);
+  const handleClick = () => {
+    navigate("/chat", { state: { initialMessage: scenarios[currentIndex].replace("...", "") } });
+  };
 
   return (
-    <div className="min-h-10 md:min-h-12 overflow-hidden relative flex justify-center items-center">
-      <div
-        className="font-body text-primary text-sm md:text-lg tracking-wide flex flex-wrap justify-center gap-px"
-        style={{
-          fontFamily: "'Cutive Mono', monospace",
-        }}
-      >
-        {Array.from({ length: maxLength }).map((_, index) => (
-          <FlipChar
-            key={`${flipKey}-${index}`}
-            char={currentText[index] || " "}
-            prevChar={prevText[index] || " "}
-            isFlipping={isFlipping}
-            duration={durations[index]}
-          />
-        ))}
+    <div 
+      onClick={handleClick}
+      className="cursor-pointer group transition-all duration-300 hover:scale-[1.02]"
+    >
+      <div className="bg-card/50 backdrop-blur-sm border border-border rounded-2xl p-4 md:p-5 max-w-md mx-auto shadow-lg hover:shadow-xl hover:border-primary/30 transition-all duration-300">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
+            <MessageCircle className="w-5 h-5 text-primary" />
+          </div>
+          <div className="flex-1 min-h-[3rem] flex items-center">
+            <p 
+              className="font-body text-foreground/80 text-sm md:text-base"
+              style={{ fontFamily: "'Cutive Mono', monospace" }}
+            >
+              {displayText}
+              <span className="inline-block w-0.5 h-4 bg-primary/60 ml-0.5 animate-pulse" />
+            </p>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground mt-3 text-center group-hover:text-primary/70 transition-colors">
+          Click to start chatting →
+        </p>
       </div>
     </div>
   );

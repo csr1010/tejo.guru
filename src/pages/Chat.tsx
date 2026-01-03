@@ -574,6 +574,12 @@ const Chat = () => {
 
   return (
     <div className="h-screen flex relative overflow-hidden">
+      {/* Waitlist Modal */}
+      <WaitlistModal 
+        isOpen={showWaitlistModal} 
+        onClose={() => setShowWaitlistModal(false)} 
+      />
+      
       {/* Noise overlay */}
       <div className="noise-overlay" />
 
@@ -669,13 +675,7 @@ const Chat = () => {
           </div>
         </header>
 
-      {/* Waitlist Modal */}
-      <WaitlistModal 
-        isOpen={showWaitlistModal} 
-        onClose={() => setShowWaitlistModal(false)} 
-      />
-
-      {/* Messages area */}
+        {/* Messages area */}
       <main className="flex-1 overflow-y-auto px-4 md:px-6 py-6 min-h-0">
         <div className="max-w-2xl mx-auto space-y-3">
           {messages.length === 0 && (

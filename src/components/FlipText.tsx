@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 const scenarios = [
   "Feeling lost and lacking motivation",
@@ -9,13 +9,13 @@ const scenarios = [
 const FlipChar = ({ 
   char,
   prevChar,
-  delay,
   isFlipping,
+  duration,
 }: { 
   char: string;
   prevChar: string;
-  delay: number;
   isFlipping: boolean;
+  duration: number;
 }) => {
   const displayChar = char === " " ? "\u00A0" : char;
   const displayPrevChar = prevChar === " " ? "\u00A0" : prevChar;
@@ -54,13 +54,13 @@ const FlipChar = ({
       
       {/* Flipping top half - shows old char, flips down */}
       <span
-        className="absolute inset-0 flex items-start justify-center overflow-hidden bg-primary/15 transition-transform duration-300 ease-in"
+        className="absolute inset-0 flex items-start justify-center overflow-hidden bg-primary/15"
         style={{ 
           clipPath: "inset(0 0 50% 0)",
           borderRadius: "2px 2px 0 0",
           transformOrigin: "50% 100%",
           transform: isFlipping ? "rotateX(-90deg)" : "rotateX(0deg)",
-          transitionDelay: `${delay}ms`,
+          transition: `transform ${duration}ms ease-in`,
           backfaceVisibility: "hidden",
         }}
       >
@@ -69,13 +69,14 @@ const FlipChar = ({
       
       {/* Flipping bottom half - shows new char, flips from top */}
       <span
-        className="absolute inset-0 flex items-end justify-center overflow-hidden bg-primary/15 transition-transform duration-300 ease-out"
+        className="absolute inset-0 flex items-end justify-center overflow-hidden bg-primary/15"
         style={{ 
           clipPath: "inset(50% 0 0 0)",
           borderRadius: "0 0 2px 2px",
           transformOrigin: "50% 0%",
           transform: isFlipping ? "rotateX(0deg)" : "rotateX(90deg)",
-          transitionDelay: `${delay + 150}ms`,
+          transition: `transform ${duration}ms ease-out`,
+          transitionDelay: `${duration * 0.5}ms`,
           backfaceVisibility: "hidden",
         }}
       >
@@ -89,28 +90,37 @@ const FlipText = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState(0);
   const [isFlipping, setIsFlipping] = useState(false);
+  const [flipKey, setFlipKey] = useState(0);
+
+  const currentText = scenarios[currentIndex];
+  const prevText = scenarios[prevIndex];
+  const maxLength = Math.max(currentText.length, prevText.length);
+
+  // Generate random durations for each character (min 1000ms, max 2000ms)
+  const durations = useMemo(() => {
+    return Array.from({ length: maxLength }).map(() => 
+      1000 + Math.random() * 1000
+    );
+  }, [flipKey, maxLength]);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setPrevIndex(currentIndex);
+      setFlipKey(prev => prev + 1);
       setIsFlipping(true);
       
       setTimeout(() => {
         setCurrentIndex((prev) => (prev + 1) % scenarios.length);
       }, 100);
       
+      // Reset after longest possible animation
       setTimeout(() => {
         setIsFlipping(false);
-      }, 1200);
-    }, 4000);
+      }, 2500);
+    }, 5000);
 
     return () => clearInterval(interval);
   }, [currentIndex]);
-
-  const currentText = scenarios[currentIndex];
-  const prevText = scenarios[prevIndex];
-  const maxLength = Math.max(currentText.length, prevText.length);
-  const charDelay = 20;
 
   return (
     <div className="min-h-10 md:min-h-12 overflow-hidden relative flex justify-center items-center">
@@ -120,17 +130,15 @@ const FlipText = () => {
           fontFamily: "'Cutive Mono', monospace",
         }}
       >
-        <span className="mr-1 self-center">"</span>
         {Array.from({ length: maxLength }).map((_, index) => (
           <FlipChar
-            key={index}
+            key={`${flipKey}-${index}`}
             char={currentText[index] || " "}
             prevChar={prevText[index] || " "}
-            delay={index * charDelay}
             isFlipping={isFlipping}
+            duration={durations[index]}
           />
         ))}
-        <span className="ml-1 self-center">"</span>
       </div>
     </div>
   );

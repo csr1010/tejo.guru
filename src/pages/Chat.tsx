@@ -2,8 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Send } from "lucide-react";
 import { format } from "date-fns";
-import morelLogo from "@/assets/morel-logo.png";
-import guruAvatar from "@/assets/guru-avatar.png";
+import morelLogo from "@/assets/morel-logo-new.png";
 import { trackPageView } from "@/lib/tracking";
 // Philosopher images for thinking animation and response avatars
 import buddhaImg from "@/assets/philosophers/buddha.png";
@@ -190,9 +189,9 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
             title="Moral.guru's response"
           >
             <img
-              src={guruAvatar}
+              src={morelLogo}
               alt="Moral.guru"
-              className="w-full h-full object-cover rounded-full"
+              className="w-full h-full object-cover"
             />
           </button>
           

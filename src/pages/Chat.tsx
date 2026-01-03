@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Send, Plus, X, Crown, Menu } from "lucide-react";
+import { Send, Plus, X, Crown, Menu, RotateCcw, Copy, Heart } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,10 +159,13 @@ interface PoetWithPoem {
 interface MessageBubbleProps {
   message: Message;
   poetsWithPoems: PoetWithPoem[];
+  onRetry?: (content: string) => void;
 }
 
-const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
+const MessageBubble = ({ message, poetsWithPoems, onRetry }: MessageBubbleProps) => {
   const [selectedPoet, setSelectedPoet] = useState<string | null>(null);
+  const [liked, setLiked] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const selectedPoemContent = selectedPoet 
     ? poetsWithPoems.find(p => p.poet_key === selectedPoet)
@@ -171,6 +174,12 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
   const displayContent = selectedPoemContent 
     ? `${selectedPoemContent.text ? `${selectedPoemContent.text}\n\n` : ''}${selectedPoemContent.meaning ? `_${selectedPoemContent.meaning}_` : ''}`
     : message.content;
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(displayContent);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <div
@@ -244,11 +253,44 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
             }
           </div>
         </div>
-        <p className={`text-[10px] text-muted-foreground/60 mt-1 px-1 ${
-          message.role === "user" ? "text-right" : "text-left"
+        
+        {/* Actions row */}
+        <div className={`flex items-center gap-2 mt-1 px-1 ${
+          message.role === "user" ? "justify-end" : "justify-start"
         }`}>
-          {message.timestamp ? format(new Date(message.timestamp), "MMM d, h:mm a") : ""}
-        </p>
+          <p className="text-[10px] text-muted-foreground/60">
+            {message.timestamp ? format(new Date(message.timestamp), "MMM d, h:mm a") : ""}
+          </p>
+          
+          {message.role === "user" && onRetry && (
+            <button
+              onClick={() => onRetry(message.content)}
+              className="p-1 text-muted-foreground/60 hover:text-foreground transition-colors"
+              title="Retry"
+            >
+              <RotateCcw className="w-3 h-3" />
+            </button>
+          )}
+          
+          {message.role === "assistant" && (
+            <>
+              <button
+                onClick={handleCopy}
+                className="p-1 text-muted-foreground/60 hover:text-foreground transition-colors"
+                title={copied ? "Copied!" : "Copy"}
+              >
+                <Copy className={`w-3 h-3 ${copied ? 'text-green-500' : ''}`} />
+              </button>
+              <button
+                onClick={() => setLiked(!liked)}
+                className="p-1 text-muted-foreground/60 hover:text-foreground transition-colors"
+                title="Like"
+              >
+                <Heart className={`w-3 h-3 ${liked ? 'fill-red-500 text-red-500' : ''}`} />
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -390,6 +432,10 @@ const Chat = () => {
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleRetry = (content: string) => {
+    setInput(content);
   };
 
   useEffect(() => {
@@ -648,6 +694,7 @@ const Chat = () => {
                 key={index}
                 message={message}
                 poetsWithPoems={poetsWithPoems}
+                onRetry={handleRetry}
               />
             );
           })}

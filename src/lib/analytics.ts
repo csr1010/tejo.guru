@@ -25,19 +25,24 @@ const getSessionId = (): string => {
   return sessionId;
 };
 
-const computeHash = (state: Omit<AnalyticsState, 'timestamp'>): string => {
-  const payload = {
-    sid: state.sessionId,
-    cid: state.conversationId,
-    msgs: state.messagesByConversation,
-    likes: state.totalLikes
-  };
-  try {
-    return btoa(JSON.stringify(payload)).slice(0, 32);
-  } catch {
-    // Fallback for non-ASCII
-    return JSON.stringify(payload).slice(0, 32);
+// Compute hash of the actual data fields that matter
+const computeHash = (data: { sessionId: string; conversationId: string; messagesByConversation: Record<string, number>; totalLikes: number }): string => {
+  // Sort object keys for consistent hashing
+  const sortedMsgs = Object.keys(data.messagesByConversation).sort().reduce((acc, key) => {
+    acc[key] = data.messagesByConversation[key];
+    return acc;
+  }, {} as Record<string, number>);
+  
+  const hashInput = `${data.sessionId}|${data.conversationId}|${JSON.stringify(sortedMsgs)}|${data.totalLikes}`;
+  
+  // Simple string hash
+  let hash = 0;
+  for (let i = 0; i < hashInput.length; i++) {
+    const char = hashInput.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32-bit integer
   }
+  return Math.abs(hash).toString(36);
 };
 
 export const getAnalyticsStorage = (): AnalyticsStorage => {
@@ -74,35 +79,48 @@ const saveAnalyticsStorage = (storage: AnalyticsStorage): void => {
 
 export const updateAnalytics = (updates: Partial<AnalyticsState>): void => {
   const storage = getAnalyticsStorage();
-  const oldHash = computeHash(storage.state);
   
+  // Compute hash BEFORE applying updates
+  const oldHash = computeHash({
+    sessionId: storage.state.sessionId,
+    conversationId: storage.state.conversationId,
+    messagesByConversation: storage.state.messagesByConversation,
+    totalLikes: storage.state.totalLikes
+  });
+  
+  // Apply updates
   storage.state = {
     ...storage.state,
     ...updates,
-    sessionId: getSessionId(), // Always use current session
+    sessionId: getSessionId(),
     timestamp: Date.now()
   };
   
-  const newHash = computeHash(storage.state);
+  // Compute hash AFTER applying updates
+  const newHash = computeHash({
+    sessionId: storage.state.sessionId,
+    conversationId: storage.state.conversationId,
+    messagesByConversation: storage.state.messagesByConversation,
+    totalLikes: storage.state.totalLikes
+  });
+  
   const dataChanged = oldHash !== newHash;
   
-  // If data changed, clear lastSentHash to force next beacon to send
+  // If data changed, clear lastSentHash to force beacon send
   if (dataChanged) {
     storage.lastSentHash = '';
   }
   
   saveAnalyticsStorage(storage);
+  
   console.log('[Analytics] State updated:', { 
     dataChanged, 
     oldHash,
     newHash,
-    lastSentHash: storage.lastSentHash,
-    conversationId: storage.state.conversationId,
-    messages: storage.state.messagesByConversation,
     likes: storage.state.totalLikes 
   });
   
-  // If data actually changed, trigger immediate send
+  // If data changed, send beacon immediately
   if (dataChanged) {
     sendAnalyticsBeacon();
   }

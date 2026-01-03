@@ -1,9 +1,8 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Send, Plus, X, Crown, Menu, RotateCcw, Copy, Heart } from "lucide-react";
+import { Send, Plus, X, Menu, RotateCcw, Copy, Heart } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import tejoLogo from "@/assets/tejo-logo.png";
 import { trackPageView } from "@/lib/tracking";
@@ -14,6 +13,7 @@ import {
   calculateTotalLikes, 
   calculateMessagesByConversation 
 } from "@/lib/analytics";
+import WaitlistModal from "@/components/WaitlistModal";
 // Philosopher images for thinking animation and response avatars
 import buddhaImg from "@/assets/philosophers/buddha.png";
 import vivekanandaImg from "@/assets/philosophers/vivekananda.png";
@@ -306,6 +306,7 @@ const MessageBubble = ({ message, poetsWithPoems, onRetry, onLike }: MessageBubb
 
 const STORAGE_KEY = "tejo_conversations";
 const MAX_CONVERSATIONS = 2;
+const MAX_REPLIES_PER_CHAT = 5;
 
 interface Conversation {
   id: string;
@@ -349,8 +350,7 @@ const Chat = () => {
   
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [showPremiumModal, setShowPremiumModal] = useState(false);
-  const [premiumEmail, setPremiumEmail] = useState("");
+  const [showWaitlistModal, setShowWaitlistModal] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -378,6 +378,14 @@ const Chat = () => {
   const activeConversation = conversations.find(c => c.id === activeConversationId);
   const messages = activeConversation?.messages || [];
   const conversationState = activeConversation?.conversationState || null;
+  
+  // Count assistant replies in the current conversation
+  const assistantReplyCount = useMemo(() => {
+    return messages.filter(m => m.role === "assistant").length;
+  }, [messages]);
+  
+  const hasReachedReplyLimit = assistantReplyCount >= MAX_REPLIES_PER_CHAT;
+  const isInputDisabled = isLoading || hasReachedReplyLimit;
 
   // Save conversations to localStorage
   useEffect(() => {
@@ -402,7 +410,7 @@ const Chat = () => {
     }
     
     if (conversations.length >= MAX_CONVERSATIONS) {
-      setShowPremiumModal(true);
+      setShowWaitlistModal(true);
       return;
     }
     const newConv: Conversation = {
@@ -428,14 +436,8 @@ const Chat = () => {
     }
   };
 
-  const handlePremiumSubscribe = () => {
-    if (!premiumEmail.trim() || !premiumEmail.includes("@")) {
-      toast.error("Please enter a valid email");
-      return;
-    }
-    toast.success("Thanks! We'll notify you when premium is available.");
-    setShowPremiumModal(false);
-    setPremiumEmail("");
+  const handleWaitlistTrigger = () => {
+    setShowWaitlistModal(true);
   };
 
   const scrollToBottom = () => {
@@ -667,42 +669,11 @@ const Chat = () => {
           </div>
         </header>
 
-      {/* Premium Modal */}
-      {showPremiumModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-card border border-border rounded-xl p-6 max-w-sm w-full shadow-xl animate-fade-in">
-            <div className="flex items-center gap-2 mb-4">
-              <Crown className="w-6 h-6 text-yellow-500" />
-              <h3 className="font-heading text-lg">Upgrade to Premium</h3>
-            </div>
-            <p className="text-sm text-muted-foreground mb-4">
-              You've reached the limit of {MAX_CONVERSATIONS} conversations. Subscribe to premium for unlimited chats.
-            </p>
-            <Input
-              type="email"
-              placeholder="Enter your email"
-              value={premiumEmail}
-              onChange={(e) => setPremiumEmail(e.target.value)}
-              className="mb-3"
-            />
-            <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                onClick={() => setShowPremiumModal(false)}
-                className="flex-1"
-              >
-                Cancel
-              </Button>
-              <Button 
-                onClick={handlePremiumSubscribe}
-                className="flex-1"
-              >
-                Subscribe
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Waitlist Modal */}
+      <WaitlistModal 
+        isOpen={showWaitlistModal} 
+        onClose={() => setShowWaitlistModal(false)} 
+      />
 
       {/* Messages area */}
       <main className="flex-1 overflow-y-auto px-4 md:px-6 py-6 min-h-0">
@@ -793,28 +764,44 @@ const Chat = () => {
 
       {/* Input area */}
       <footer className="relative z-10 border-t border-border/50 px-4 md:px-6 py-4 flex-shrink-0 bg-background">
-        <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
-          <div className="relative flex items-center bg-card/50 border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="what's on your heart..."
-              rows={1}
-              className="flex-1 bg-transparent px-4 py-4 font-body text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none"
-              style={{ minHeight: "52px", maxHeight: "120px" }}
-              disabled={isLoading}
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || isLoading}
-              className="m-2 p-3 bg-primary/20 rounded-lg text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex-shrink-0"
-            >
-              <Send className="w-4 h-4" />
-            </button>
+        {hasReachedReplyLimit ? (
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-muted/50 border border-border rounded-xl p-4 text-center">
+              <p className="text-sm text-muted-foreground mb-3">
+                You've reached the message limit for this conversation
+              </p>
+              <Button 
+                onClick={handleWaitlistTrigger}
+                className="px-6"
+              >
+                Join the Waitlist for Unlimited Access
+              </Button>
+            </div>
           </div>
-        </form>
+        ) : (
+          <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
+            <div className="relative flex items-center bg-card/50 border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="what's on your heart..."
+                rows={1}
+                className="flex-1 bg-transparent px-4 py-4 font-body text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none"
+                style={{ minHeight: "52px", maxHeight: "120px" }}
+                disabled={isInputDisabled}
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || isInputDisabled}
+                className="m-2 p-3 bg-primary/20 rounded-lg text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex-shrink-0"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </form>
+        )}
       </footer>
       </div>
     </div>

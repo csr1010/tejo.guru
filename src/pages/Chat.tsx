@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Send } from "lucide-react";
+import { Send, Plus, MessageSquare, X, Crown } from "lucide-react";
 import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import tejoLogo from "@/assets/tejo-logo.png";
 import { trackPageView } from "@/lib/tracking";
 // Philosopher images for thinking animation and response avatars
@@ -251,38 +254,104 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
   );
 };
 
-const STORAGE_KEY = "tejo_chat";
+const STORAGE_KEY = "tejo_conversations";
+const MAX_CONVERSATIONS = 2;
+
+interface Conversation {
+  id: string;
+  title: string;
+  messages: Message[];
+  conversationState: ConversationState | null;
+  createdAt: number;
+}
+
+const generateId = () => Math.random().toString(36).substring(2, 9);
 
 const Chat = () => {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState<Message[]>(() => {
+  const [conversations, setConversations] = useState<Conversation[]>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return JSON.parse(saved);
+    }
+    // Create initial conversation
+    return [{
+      id: generateId(),
+      title: "New Chat",
+      messages: [],
+      conversationState: null,
+      createdAt: Date.now()
+    }];
+  });
+  const [activeConversationId, setActiveConversationId] = useState<string>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      return parsed.messages || [];
+      return parsed[0]?.id || generateId();
     }
-    return [];
+    return conversations[0]?.id;
   });
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [conversationState, setConversationState] = useState<ConversationState | null>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      return parsed.conversationState || null;
-    }
-    return null;
-  });
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [premiumEmail, setPremiumEmail] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Save to localStorage whenever messages or conversationState change
+  const activeConversation = conversations.find(c => c.id === activeConversationId);
+  const messages = activeConversation?.messages || [];
+  const conversationState = activeConversation?.conversationState || null;
+
+  // Save conversations to localStorage
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      messages,
-      conversationState
-    }));
-  }, [messages, conversationState]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+  }, [conversations]);
+
+  const updateActiveConversation = (updates: Partial<Conversation>) => {
+    setConversations(prev => prev.map(conv => 
+      conv.id === activeConversationId 
+        ? { ...conv, ...updates }
+        : conv
+    ));
+  };
+
+  const handleNewChat = () => {
+    if (conversations.length >= MAX_CONVERSATIONS) {
+      setShowPremiumModal(true);
+      return;
+    }
+    const newConv: Conversation = {
+      id: generateId(),
+      title: "New Chat",
+      messages: [],
+      conversationState: null,
+      createdAt: Date.now()
+    };
+    setConversations(prev => [newConv, ...prev]);
+    setActiveConversationId(newConv.id);
+  };
+
+  const handleDeleteConversation = (id: string) => {
+    if (conversations.length === 1) {
+      toast.error("You need at least one conversation");
+      return;
+    }
+    setConversations(prev => prev.filter(c => c.id !== id));
+    if (activeConversationId === id) {
+      setActiveConversationId(conversations.find(c => c.id !== id)?.id || "");
+    }
+  };
+
+  const handlePremiumSubscribe = () => {
+    if (!premiumEmail.trim() || !premiumEmail.includes("@")) {
+      toast.error("Please enter a valid email");
+      return;
+    }
+    toast.success("Thanks! We'll notify you when premium is available.");
+    setShowPremiumModal(false);
+    setPremiumEmail("");
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -303,7 +372,6 @@ const Chat = () => {
 
     const userMessage = input.trim();
     setInput("");
-    setMessages((prev) => [...prev, { role: "user", content: userMessage, timestamp: Date.now() }]);
     setIsLoading(true);
 
     try {
@@ -325,29 +393,39 @@ const Chat = () => {
       const data = await response.json();
 
       if (data.success) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content: data.reply,
-            timestamp: Date.now(),
-            poems: data.poems,
-          },
-        ]);
-        setConversationState(data.conversationState);
+        const newMessage: Message = {
+          role: "assistant",
+          content: data.reply,
+          timestamp: Date.now(),
+          poems: data.poems,
+        };
+        
+        // Update title if it's the first message
+        const currentMessages = activeConversation?.messages || [];
+        const newTitle = currentMessages.length === 0 
+          ? userMessage.slice(0, 30) + (userMessage.length > 30 ? "..." : "")
+          : activeConversation?.title || "New Chat";
+        
+        updateActiveConversation({
+          messages: [...currentMessages, { role: "user", content: userMessage, timestamp: Date.now() - 1000 }, newMessage],
+          conversationState: data.conversationState,
+          title: newTitle
+        });
       } else {
         throw new Error(data.error || "Something went wrong");
       }
     } catch (error) {
       console.error("Chat error:", error);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: "I'm having trouble connecting right now. Please try again in a moment.",
-          timestamp: Date.now(),
-        },
-      ]);
+      updateActiveConversation({
+        messages: [...(activeConversation?.messages || []), 
+          { role: "user", content: userMessage, timestamp: Date.now() - 1000 },
+          {
+            role: "assistant",
+            content: "I'm having trouble connecting right now. Please try again in a moment.",
+            timestamp: Date.now(),
+          }
+        ]
+      });
     } finally {
       setIsLoading(false);
     }
@@ -361,24 +439,116 @@ const Chat = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col relative overflow-hidden">
+    <div className="h-screen flex relative overflow-hidden">
       {/* Noise overlay */}
       <div className="noise-overlay" />
 
-      {/* Header */}
-      <header className="relative z-10 border-b border-border/50 px-4 md:px-6 py-4 flex-shrink-0">
-        <div className="max-w-2xl mx-auto">
-          <button
-            onClick={() => navigate("/")}
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+      {/* Left Sidebar */}
+      <aside className={`${sidebarOpen ? 'w-64' : 'w-0'} flex-shrink-0 border-r border-border/50 bg-muted/30 flex flex-col transition-all duration-300 overflow-hidden z-20`}>
+        <div className="p-3 border-b border-border/50 flex items-center gap-2">
+          <Button 
+            onClick={handleNewChat} 
+            variant="outline" 
+            size="sm" 
+            className="flex-1 justify-start gap-2"
           >
-            <img src={tejoLogo} alt="Tejo" className="w-8 h-8" />
-            <span className="font-heading text-xl md:text-2xl text-foreground tracking-wide">
-              Tejo
-            </span>
-          </button>
+            <Plus className="w-4 h-4" />
+            New Chat
+          </Button>
         </div>
-      </header>
+        
+        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          {conversations.map((conv) => (
+            <div 
+              key={conv.id}
+              className={`group flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${
+                conv.id === activeConversationId 
+                  ? 'bg-primary/10 text-primary' 
+                  : 'hover:bg-muted/50 text-muted-foreground'
+              }`}
+              onClick={() => setActiveConversationId(conv.id)}
+            >
+              <MessageSquare className="w-4 h-4 flex-shrink-0" />
+              <span className="flex-1 text-sm truncate">{conv.title}</span>
+              {conversations.length > 1 && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteConversation(conv.id);
+                  }}
+                  className="opacity-0 group-hover:opacity-100 p-1 hover:bg-destructive/20 rounded transition-all"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+        
+        <div className="p-3 border-t border-border/50 text-xs text-muted-foreground text-center">
+          {conversations.length}/{MAX_CONVERSATIONS} chats
+        </div>
+      </aside>
+
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Header */}
+        <header className="relative z-10 border-b border-border/50 px-4 md:px-6 py-4 flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="p-2 hover:bg-muted/50 rounded-lg transition-colors"
+            >
+              <MessageSquare className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => navigate("/")}
+              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            >
+              <img src={tejoLogo} alt="Tejo" className="w-8 h-8" />
+              <span className="font-heading text-xl md:text-2xl text-foreground tracking-wide">
+                Tejo
+              </span>
+            </button>
+          </div>
+        </header>
+
+      {/* Premium Modal */}
+      {showPremiumModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-card border border-border rounded-xl p-6 max-w-sm w-full shadow-xl animate-fade-in">
+            <div className="flex items-center gap-2 mb-4">
+              <Crown className="w-6 h-6 text-yellow-500" />
+              <h3 className="font-heading text-lg">Upgrade to Premium</h3>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              You've reached the limit of {MAX_CONVERSATIONS} conversations. Subscribe to premium for unlimited chats.
+            </p>
+            <Input
+              type="email"
+              placeholder="Enter your email"
+              value={premiumEmail}
+              onChange={(e) => setPremiumEmail(e.target.value)}
+              className="mb-3"
+            />
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowPremiumModal(false)}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handlePremiumSubscribe}
+                className="flex-1"
+              >
+                Subscribe
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Messages area */}
       <main className="flex-1 overflow-y-auto px-4 md:px-6 py-6 min-h-0">
@@ -490,6 +660,7 @@ const Chat = () => {
           </div>
         </form>
       </footer>
+      </div>
     </div>
   );
 };

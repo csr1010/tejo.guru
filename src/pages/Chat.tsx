@@ -500,6 +500,21 @@ const Chat = () => {
     setInput("");
     setIsLoading(true);
 
+    // Add user message immediately
+    const currentMessages = activeConversation?.messages || [];
+    const isFirstMessage = currentMessages.length === 0;
+    const newTitle = isFirstMessage 
+      ? userMessage.slice(0, 40) + (userMessage.length > 40 ? "..." : "")
+      : activeConversation?.title || "New Chat";
+    
+    const userMessageObj: Message = { role: "user", content: userMessage, timestamp: Date.now() };
+    const messagesWithUser = [...currentMessages, userMessageObj];
+    
+    updateActiveConversation({
+      messages: messagesWithUser,
+      title: newTitle
+    });
+
     try {
       const response = await fetch("https://nriroots-production.up.railway.app/api/morel/chat", {
         method: "POST",
@@ -519,46 +534,29 @@ const Chat = () => {
       const data = await response.json();
 
       if (data.success) {
-        const newMessage: Message = {
+        const assistantMessage: Message = {
           role: "assistant",
           content: data.reply,
           timestamp: Date.now(),
           poems: data.poems,
         };
         
-        // Update title if it's the first message
-        const currentMessages = activeConversation?.messages || [];
-        const isFirstMessage = currentMessages.length === 0;
-        const newTitle = isFirstMessage 
-          ? userMessage.slice(0, 40) + (userMessage.length > 40 ? "..." : "")
-          : activeConversation?.title || "New Chat";
-        
         updateActiveConversation({
-          messages: [...currentMessages, { role: "user", content: userMessage, timestamp: Date.now() - 1000 }, newMessage],
+          messages: [...messagesWithUser, assistantMessage],
           conversationState: data.conversationState,
-          title: newTitle
         });
       } else {
         throw new Error(data.error || "Something went wrong");
       }
     } catch (error) {
       console.error("Chat error:", error);
-      const currentMessages = activeConversation?.messages || [];
-      const isFirstMessage = currentMessages.length === 0;
-      const newTitle = isFirstMessage 
-        ? userMessage.slice(0, 40) + (userMessage.length > 40 ? "..." : "")
-        : activeConversation?.title || "New Chat";
-        
+      // User message already added, just add error response
       updateActiveConversation({
-        messages: [...currentMessages, 
-          { role: "user", content: userMessage, timestamp: Date.now() - 1000 },
-          {
-            role: "assistant",
-            content: "I'm having trouble connecting right now. Please try again in a moment.",
-            timestamp: Date.now(),
-          }
-        ],
-        title: newTitle
+        messages: [...messagesWithUser, {
+          role: "assistant",
+          content: "I'm having trouble connecting right now. Please try again in a moment.",
+          timestamp: Date.now(),
+        }],
       });
     } finally {
       setIsLoading(false);

@@ -88,6 +88,12 @@ const sendAnalyticsBeacon = (): void => {
   const storage = getAnalyticsStorage();
   const { state, lastSentHash } = storage;
   
+  // Skip if no conversation ID yet
+  if (!state.conversationId) {
+    console.log('[Analytics] Skipped (no conversation)');
+    return;
+  }
+  
   const currentHash = computeHash({
     sessionId: state.sessionId,
     conversationId: state.conversationId,

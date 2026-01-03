@@ -48,8 +48,8 @@ const FlipText = () => {
       onClick={handleClick}
       className="cursor-pointer group transition-all duration-300 hover:scale-[1.02] w-full max-w-md mx-auto"
     >
-      <div className="bg-card/30 backdrop-blur-sm border border-border/50 rounded-2xl px-5 py-4 shadow-lg hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex items-center gap-4">
-        <div className="flex-1 h-[3rem] md:h-[1.75rem] flex items-start overflow-hidden">
+      <div className="bg-card/30 backdrop-blur-sm border border-border/50 rounded-2xl px-5 py-4 shadow-lg hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex items-center gap-4 h-[72px] md:h-[56px]">
+        <div className="flex-1 h-full flex items-center overflow-hidden">
           <p 
             className="font-body text-foreground/70 text-sm md:text-base leading-relaxed text-left"
             style={{ fontFamily: "'Cutive Mono', monospace" }}

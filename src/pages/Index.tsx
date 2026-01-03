@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
-import morelLogo from "@/assets/morel-logo.png";
+import morelLogo from "@/assets/morel-logo-new.png";
 import { trackChatButtonClick, trackChatButtonHover, trackPageView } from "@/lib/tracking";
 import vemanaImg from "@/assets/philosophers/vemana.png";
 import kabirImg from "@/assets/philosophers/kabir.png";
@@ -12,6 +12,7 @@ import nannayaImg from "@/assets/philosophers/nannaya.png";
 import tikkanaImg from "@/assets/philosophers/tikkana.png";
 import buddhaImg from "@/assets/philosophers/buddha.png";
 import vivekanandaImg from "@/assets/philosophers/vivekananda.png";
+import FlipText from "@/components/FlipText";
 
 const painPoints = [
   { stat: "61%", text: "of working adults report feeling overwhelmed by everyday decisions" },
@@ -116,11 +117,23 @@ const Index = () => {
 
       <header className="relative z-10 w-full px-4 md:px-6 py-6">
         <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-2">
-            <img src={morelLogo} alt="Moral.guru" className="w-8 h-8" />
-            <span className="font-heading text-2xl md:text-3xl text-foreground tracking-wide">
-              Moral.guru
-            </span>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <img src={morelLogo} alt="Moral.guru" className="w-8 h-8" />
+              <span className="font-heading text-2xl md:text-3xl text-foreground tracking-wide">
+                Moral.guru
+              </span>
+            </div>
+            <button
+              onClick={() => {
+                trackChatButtonClick();
+                navigate("/chat");
+              }}
+              onMouseEnter={() => trackChatButtonHover()}
+              className="font-body text-sm md:text-base px-4 py-2 rounded-lg bg-[hsl(142,70%,45%)] text-white hover:bg-[hsl(142,70%,40%)] transition-colors"
+            >
+              Chat
+            </button>
           </div>
         </div>
       </header>
@@ -148,19 +161,10 @@ const Index = () => {
             the challenges of modern life.
           </p>
 
-          {/* CTA - below hero */}
-          <button
-            onClick={() => {
-              trackChatButtonClick();
-              navigate("/chat");
-            }}
-            onMouseEnter={() => trackChatButtonHover()}
-            className="mt-10 group relative animate-fade-in-delay-2 border-2 border-foreground px-6 py-3 rounded-lg transition-all duration-300 hover:bg-foreground hover:text-background"
-          >
-            <span className="font-body text-foreground text-base md:text-lg tracking-wide group-hover:text-background transition-colors duration-300">
-              chat now
-            </span>
-          </button>
+          {/* Flip text animation for use cases */}
+          <div className="mt-8 flex justify-center animate-fade-in-delay-2">
+            <FlipText />
+          </div>
         </div>
 
         {/* Philosophers honeycomb section - Apple Watch style */}
@@ -288,7 +292,7 @@ const Index = () => {
           <div className="flex flex-col items-center gap-6">
             {/* Logo */}
             <div className="flex items-center gap-2">
-              <img src={morelLogo} alt="Moral.guru" className="w-6 h-6" />
+              <img src={morelLogo} alt="Moral.guru" className="w-8 h-8" />
               <span className="font-heading text-xl md:text-2xl tracking-wide">Moral.guru</span>
             </div>
             

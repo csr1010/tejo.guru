@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Send } from "lucide-react";
 import { format } from "date-fns";
 import morelLogo from "@/assets/morel-logo.png";
@@ -256,6 +256,7 @@ const STORAGE_KEY = "moral_guru_chat";
 
 const Chat = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [messages, setMessages] = useState<Message[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
@@ -276,6 +277,7 @@ const Chat = () => {
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const hasProcessedUrlQuestion = useRef(false);
 
   // Save to localStorage whenever messages or conversationState change
   useEffect(() => {
@@ -298,12 +300,9 @@ const Chat = () => {
     trackPageView('chatpage');
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
+  const sendMessage = useCallback(async (userMessage: string) => {
+    if (!userMessage.trim() || isLoading) return;
 
-    const userMessage = input.trim();
-    setInput("");
     setMessages((prev) => [...prev, { role: "user", content: userMessage, timestamp: Date.now() }]);
     setIsLoading(true);
 
@@ -352,6 +351,26 @@ const Chat = () => {
     } finally {
       setIsLoading(false);
     }
+  }, [conversationState, isLoading]);
+
+  // Handle question from URL
+  useEffect(() => {
+    const question = searchParams.get("q");
+    if (question && !hasProcessedUrlQuestion.current) {
+      hasProcessedUrlQuestion.current = true;
+      // Clear the URL param
+      setSearchParams({});
+      // Send the message
+      sendMessage(question);
+    }
+  }, [searchParams, setSearchParams, sendMessage]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || isLoading) return;
+    const userMessage = input.trim();
+    setInput("");
+    sendMessage(userMessage);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

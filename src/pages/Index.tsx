@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, createSearchParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import morelLogo from "@/assets/morel-logo.png";
 import { trackChatButtonClick, trackChatButtonHover, trackPageView } from "@/lib/tracking";
@@ -17,6 +17,15 @@ const painPoints = [
   { stat: "61%", text: "of working adults report feeling overwhelmed by everyday decisions" },
   { stat: "67%", text: "say they go through most days without a strong sense of meaning" },
   { stat: "82%", text: "wish they had someone older and wiser to talk to when life feels heavy" },
+];
+
+const useCases = [
+  "I feel stuck in my career. How do I find clarity?",
+  "How do I deal with a difficult relationship?",
+  "I'm overwhelmed with choices. Help me decide.",
+  "How can I find inner peace amidst chaos?",
+  "I feel lost and don't know my purpose.",
+  "How do I let go of anger and resentment?",
 ];
 
 const philosophers = [
@@ -276,6 +285,33 @@ const Index = () => {
                     <p className="text-foreground/70 text-xs md:text-base mt-2 md:mt-3">{point.text}</p>
                   </div>
                 </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Use cases section */}
+        <div className="w-full mt-12 md:mt-16">
+          <div className="max-w-4xl mx-auto px-2 md:px-12">
+            <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-6 md:mb-8">
+              Ask the Guru
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+              {useCases.map((question) => (
+                <button
+                  key={question}
+                  onClick={() => {
+                    navigate({
+                      pathname: "/chat",
+                      search: createSearchParams({ q: question }).toString(),
+                    });
+                  }}
+                  className="group text-left px-4 py-3 rounded-xl border border-border/50 bg-card/30 hover:bg-card/60 hover:border-primary/30 transition-all duration-300"
+                >
+                  <span className="font-body text-sm text-foreground/80 group-hover:text-foreground transition-colors">
+                    "{question}"
+                  </span>
+                </button>
               ))}
             </div>
           </div>

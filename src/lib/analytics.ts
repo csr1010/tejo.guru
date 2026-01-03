@@ -74,14 +74,30 @@ const saveAnalyticsStorage = (storage: AnalyticsStorage): void => {
 
 export const updateAnalytics = (updates: Partial<AnalyticsState>): void => {
   const storage = getAnalyticsStorage();
+  const oldHash = computeHash(storage.state);
+  
   storage.state = {
     ...storage.state,
     ...updates,
     sessionId: getSessionId(), // Always use current session
     timestamp: Date.now()
   };
+  
+  const newHash = computeHash(storage.state);
+  const dataChanged = oldHash !== newHash;
+  
   saveAnalyticsStorage(storage);
-  console.log('[Analytics] State updated:', storage.state);
+  console.log('[Analytics] State updated:', { 
+    dataChanged, 
+    conversationId: storage.state.conversationId,
+    messages: storage.state.messagesByConversation,
+    likes: storage.state.totalLikes 
+  });
+  
+  // If data actually changed, trigger immediate send
+  if (dataChanged) {
+    sendAnalyticsBeacon();
+  }
 };
 
 const sendAnalyticsBeacon = (): void => {

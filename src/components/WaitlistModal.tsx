@@ -65,8 +65,43 @@ const WaitlistModal = ({ isOpen, onClose }: WaitlistModalProps) => {
           <X className="w-5 h-5" />
         </button>
 
-        {/* Email input */}
+        {/* Header */}
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full mb-4">
+            <Sparkles className="w-6 h-6 text-primary" />
+          </div>
+          <h2 className="font-heading text-xl md:text-2xl text-foreground mb-2">
+            Join the Waitlist
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Get early access to the full Tejo experience
+          </p>
+        </div>
+
+        {/* Features */}
         <div className="space-y-3 mb-6">
+          {features.map((feature) => (
+            <div 
+              key={feature.title}
+              className="flex items-start gap-3 p-3 rounded-lg bg-muted/30"
+            >
+              <div className="p-1.5 bg-primary/10 rounded-md flex-shrink-0">
+                <feature.icon className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-foreground">
+                  {feature.title}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  {feature.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Email input */}
+        <div className="space-y-3">
           <Input
             type="email"
             placeholder="Enter your email"
@@ -87,28 +122,6 @@ const WaitlistModal = ({ isOpen, onClose }: WaitlistModalProps) => {
           >
             {isSubmitting ? "Joining..." : "Join the Waitlist"}
           </Button>
-        </div>
-
-        {/* Features */}
-        <div className="space-y-3">
-          {features.map((feature) => (
-            <div 
-              key={feature.title}
-              className="flex items-start gap-3 p-3 rounded-lg bg-muted/30"
-            >
-              <div className="p-1.5 bg-primary/10 rounded-md flex-shrink-0">
-                <feature.icon className="w-4 h-4 text-primary" />
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-foreground">
-                  {feature.title}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {feature.description}
-                </p>
-              </div>
-            </div>
-          ))}
         </div>
 
         <p className="text-xs text-muted-foreground text-center mt-4">

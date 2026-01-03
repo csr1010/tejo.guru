@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Send, Plus, MessageSquare, X, Crown } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -265,32 +265,38 @@ interface Conversation {
   createdAt: number;
 }
 
-const generateId = () => Math.random().toString(36).substring(2, 9);
+const generateId = () => crypto.randomUUID();
 
 const Chat = () => {
   const navigate = useNavigate();
+  const { convoId } = useParams<{ convoId: string }>();
+  
   const [conversations, setConversations] = useState<Conversation[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       return JSON.parse(saved);
     }
     // Create initial conversation
+    const initialId = crypto.randomUUID();
     return [{
-      id: generateId(),
+      id: initialId,
       title: "New Chat",
       messages: [],
       conversationState: null,
       createdAt: Date.now()
     }];
   });
+  
   const [activeConversationId, setActiveConversationId] = useState<string>(() => {
+    if (convoId) return convoId;
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      return parsed[0]?.id || generateId();
+      return parsed[0]?.id || crypto.randomUUID();
     }
     return conversations[0]?.id;
   });
+  
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
@@ -298,6 +304,26 @@ const Chat = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Sync URL with active conversation
+  useEffect(() => {
+    if (convoId && convoId !== activeConversationId) {
+      const exists = conversations.find(c => c.id === convoId);
+      if (exists) {
+        setActiveConversationId(convoId);
+      } else {
+        // Redirect to first conversation if convoId doesn't exist
+        navigate(`/chat/${conversations[0]?.id}`, { replace: true });
+      }
+    }
+  }, [convoId, conversations]);
+
+  // Update URL when active conversation changes
+  useEffect(() => {
+    if (activeConversationId && activeConversationId !== convoId) {
+      navigate(`/chat/${activeConversationId}`, { replace: true });
+    }
+  }, [activeConversationId]);
 
   const activeConversation = conversations.find(c => c.id === activeConversationId);
   const messages = activeConversation?.messages || [];
@@ -321,6 +347,7 @@ const Chat = () => {
     const existingEmptyChat = conversations.find(c => c.messages.length === 0);
     if (existingEmptyChat) {
       setActiveConversationId(existingEmptyChat.id);
+      navigate(`/chat/${existingEmptyChat.id}`);
       return;
     }
     
@@ -329,7 +356,7 @@ const Chat = () => {
       return;
     }
     const newConv: Conversation = {
-      id: generateId(),
+      id: crypto.randomUUID(),
       title: "New Chat",
       messages: [],
       conversationState: null,
@@ -337,6 +364,7 @@ const Chat = () => {
     };
     setConversations(prev => [newConv, ...prev]);
     setActiveConversationId(newConv.id);
+    navigate(`/chat/${newConv.id}`);
   };
 
   const handleDeleteConversation = (id: string) => {

@@ -7,6 +7,13 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import tejoLogo from "@/assets/tejo-logo.png";
 import { trackPageView } from "@/lib/tracking";
+import { 
+  startAnalyticsPolling, 
+  stopAnalyticsPolling, 
+  updateAnalytics, 
+  calculateTotalLikes, 
+  calculateMessagesByConversation 
+} from "@/lib/analytics";
 // Philosopher images for thinking animation and response avatars
 import buddhaImg from "@/assets/philosophers/buddha.png";
 import vivekanandaImg from "@/assets/philosophers/vivekananda.png";
@@ -57,6 +64,7 @@ interface Message {
   content: string;
   timestamp: number;
   poems?: Poem[];
+  liked?: boolean;
 }
 // Format message content with support for bold, quotes/verses, and new lines
 const formatMessageContent = (content: string) => {
@@ -160,11 +168,11 @@ interface MessageBubbleProps {
   message: Message;
   poetsWithPoems: PoetWithPoem[];
   onRetry?: (content: string) => void;
+  onLike?: () => void;
 }
 
-const MessageBubble = ({ message, poetsWithPoems, onRetry }: MessageBubbleProps) => {
+const MessageBubble = ({ message, poetsWithPoems, onRetry, onLike }: MessageBubbleProps) => {
   const [selectedPoet, setSelectedPoet] = useState<string | null>(null);
-  const [liked, setLiked] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const selectedPoemContent = selectedPoet 
@@ -282,11 +290,11 @@ const MessageBubble = ({ message, poetsWithPoems, onRetry }: MessageBubbleProps)
                 <Copy className={`w-3 h-3 ${copied ? 'text-green-500' : ''}`} />
               </button>
               <button
-                onClick={() => setLiked(!liked)}
+                onClick={onLike}
                 className="p-1 text-muted-foreground/60 hover:text-foreground transition-colors"
                 title="Like"
               >
-                <Heart className={`w-3 h-3 ${liked ? 'fill-red-500 text-red-500' : ''}`} />
+                <Heart className={`w-3 h-3 ${message.liked ? 'fill-red-500 text-red-500' : ''}`} />
               </button>
             </>
           )}
@@ -438,14 +446,49 @@ const Chat = () => {
     setInput(content);
   };
 
+  const handleLike = (messageIndex: number) => {
+    setConversations(prev => {
+      const updated = prev.map(conv => {
+        if (conv.id !== activeConversationId) return conv;
+        const newMessages = [...conv.messages];
+        newMessages[messageIndex] = {
+          ...newMessages[messageIndex],
+          liked: !newMessages[messageIndex].liked
+        };
+        return { ...conv, messages: newMessages };
+      });
+      
+      // Update analytics with new like count
+      const totalLikes = calculateTotalLikes(updated);
+      updateAnalytics({ totalLikes });
+      
+      return updated;
+    });
+  };
+
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
+  // Start analytics polling on mount
   useEffect(() => {
     inputRef.current?.focus();
     trackPageView('chatpage');
+    startAnalyticsPolling();
+    
+    return () => {
+      stopAnalyticsPolling();
+    };
   }, []);
+
+  // Update analytics when conversations or active conversation changes
+  useEffect(() => {
+    updateAnalytics({
+      conversationId: activeConversationId,
+      messagesByConversation: calculateMessagesByConversation(conversations),
+      totalLikes: calculateTotalLikes(conversations)
+    });
+  }, [conversations, activeConversationId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -695,6 +738,7 @@ const Chat = () => {
                 message={message}
                 poetsWithPoems={poetsWithPoems}
                 onRetry={handleRetry}
+                onLike={() => handleLike(index)}
               />
             );
           })}

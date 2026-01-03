@@ -317,6 +317,13 @@ const Chat = () => {
   };
 
   const handleNewChat = () => {
+    // Check if there's already an empty "New Chat" - if so, just switch to it
+    const existingEmptyChat = conversations.find(c => c.messages.length === 0);
+    if (existingEmptyChat) {
+      setActiveConversationId(existingEmptyChat.id);
+      return;
+    }
+    
     if (conversations.length >= MAX_CONVERSATIONS) {
       setShowPremiumModal(true);
       return;

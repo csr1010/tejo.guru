@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Send } from "lucide-react";
 
 const scenarios = [
-  "Feeling lost and lacking motivation...",
-  "Working hard but getting no recognition...",
-  "Burned out and struggling with stress...",
+  "Feeling lost lately...",
+  "No recognition at work...",
+  "Burned out and stressed...",
 ];
 
 const FlipText = () => {

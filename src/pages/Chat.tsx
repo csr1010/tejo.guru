@@ -453,6 +453,16 @@ const Chat = () => {
       {/* Left Sidebar */}
       <aside className={`${sidebarOpen ? 'w-64' : 'w-0'} flex-shrink-0 bg-background flex flex-col transition-all duration-300 overflow-hidden z-20`}>
         <div className="p-4 pt-6">
+          <button
+            onClick={() => navigate("/")}
+            className="flex items-center gap-2 mb-6 hover:opacity-80 transition-opacity"
+          >
+            <img src={tejoLogo} alt="Tejo" className="w-8 h-8" />
+            <span className="font-heading text-xl text-foreground tracking-wide">
+              Tejo
+            </span>
+          </button>
+          
           <button 
             onClick={handleNewChat} 
             className="flex items-center gap-3 px-3 py-2 w-full text-left text-foreground hover:bg-muted/50 rounded-lg transition-colors"
@@ -466,14 +476,13 @@ const Chat = () => {
           {conversations.map((conv) => (
             <div 
               key={conv.id}
-              className={`group flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-colors ${
+              className={`group flex items-center px-3 py-2 rounded-lg cursor-pointer transition-colors ${
                 conv.id === activeConversationId 
                   ? 'bg-muted text-foreground' 
                   : 'hover:bg-muted/50 text-muted-foreground'
               }`}
               onClick={() => setActiveConversationId(conv.id)}
             >
-              <MessageSquare className="w-5 h-5 flex-shrink-0" />
               <span className="flex-1 text-sm truncate">{conv.title}</span>
               {conversations.length > 1 && (
                 <button
@@ -505,15 +514,6 @@ const Chat = () => {
               className="p-2 hover:bg-muted/50 rounded-lg transition-colors"
             >
               <MessageSquare className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => navigate("/")}
-              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-            >
-              <img src={tejoLogo} alt="Tejo" className="w-8 h-8" />
-              <span className="font-heading text-xl md:text-2xl text-foreground tracking-wide">
-                Tejo
-              </span>
             </button>
           </div>
         </header>

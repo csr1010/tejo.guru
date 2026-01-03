@@ -68,11 +68,33 @@ const Index = () => {
   const navigate = useNavigate();
   const [visiblePoints, setVisiblePoints] = useState<number[]>([]);
   const [activePhilosopher, setActivePhilosopher] = useState(0);
+  const [headerVisible, setHeaderVisible] = useState(true);
+  const lastScrollY = useRef(0);
   const pointRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Track page view on mount
   useEffect(() => {
     trackPageView('homepage');
+  }, []);
+
+  // Show/hide header on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const isScrollingUp = currentScrollY < lastScrollY.current;
+      
+      // Show header when scrolling up or at top
+      if (isScrollingUp || currentScrollY < 50) {
+        setHeaderVisible(true);
+      } else if (currentScrollY > lastScrollY.current && currentScrollY > 100) {
+        setHeaderVisible(false);
+      }
+      
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   // Cycle through philosophers every 3 seconds
@@ -115,7 +137,9 @@ const Index = () => {
         <div className="w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl animate-breathe" />
       </div>
 
-      <header className="relative z-10 w-full px-6 md:px-8 py-8 md:py-10">
+      <header className={`fixed top-0 left-0 right-0 z-50 w-full px-6 md:px-8 py-8 md:py-10 bg-background/80 backdrop-blur-md transition-transform duration-300 ${
+        headerVisible ? 'translate-y-0' : '-translate-y-full'
+      }`}>
         <div className="max-w-xl mx-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -137,6 +161,9 @@ const Index = () => {
           </div>
         </div>
       </header>
+
+      {/* Spacer for fixed header */}
+      <div className="h-24 md:h-28" />
 
       {/* Main content */}
       <main className="relative z-10 flex-1 flex flex-col items-center px-4 md:px-6 py-8 md:py-12">

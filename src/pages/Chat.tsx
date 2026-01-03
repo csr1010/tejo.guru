@@ -180,11 +180,11 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
     >
       {/* Avatars for assistant messages */}
       {message.role === "assistant" && (
-        <div className="flex flex-col gap-2 mr-3 flex-shrink-0">
+        <div className="flex flex-col gap-1.5 mr-2 flex-shrink-0">
           {/* Tejo logo - default/main reply */}
           <button
             onClick={() => setSelectedPoet(null)}
-            className={`w-12 h-12 rounded-full overflow-hidden shadow-sm transition-all duration-300 ${
+            className={`w-8 h-8 rounded-full overflow-hidden shadow-sm transition-all duration-300 ${
               selectedPoet === null 
                 ? 'opacity-100 scale-105' 
                 : 'opacity-40 blur-[1px] hover:opacity-70 hover:blur-0'
@@ -207,7 +207,7 @@ const MessageBubble = ({ message, poetsWithPoems }: MessageBubbleProps) => {
               <button
                 key={poet.poet_key}
                 onClick={() => setSelectedPoet(poet.poet_key)}
-                className={`w-12 h-12 rounded-full overflow-hidden shadow-sm transition-all duration-300 ${
+                className={`w-8 h-8 rounded-full overflow-hidden shadow-sm transition-all duration-300 ${
                   isActive 
                     ? 'opacity-100 scale-105' 
                     : 'opacity-40 blur-[1px] hover:opacity-70 hover:blur-0'

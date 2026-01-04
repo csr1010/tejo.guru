@@ -206,10 +206,6 @@ const Insta = () => {
         logo.src = tejoLogo;
       });
 
-      // Draw logo at top
-      const logoSize = 100;
-      ctx.drawImage(logo, width / 2 - logoSize / 2, 50, logoSize, logoSize);
-
       // Load philosopher avatars
       const avatarImages: HTMLImageElement[] = [];
       for (const phil of adPhilosophers) {
@@ -223,17 +219,12 @@ const Insta = () => {
         avatarImages.push(img);
       }
 
-      // Honeycomb section bounds
-      const honeycombTop = 180;
-      const honeycombHeight = 280;
-      const honeycombWidth = width * 0.85;
-      const honeycombLeft = (width - honeycombWidth) / 2;
-
-      // Draw filler circles first (behind avatars)
+      // BACKGROUND: Full honeycomb covering entire canvas
+      // Draw filler circles first
       for (const filler of adFillerCircles) {
-        const fx = honeycombLeft + (filler.x / 100) * honeycombWidth;
-        const fy = honeycombTop + (filler.y / 100) * honeycombHeight;
-        const fSize = filler.size * 60;
+        const fx = (filler.x / 100) * width;
+        const fy = (filler.y / 100) * height;
+        const fSize = filler.size * 100;
         
         ctx.beginPath();
         ctx.arc(fx, fy, fSize, 0, Math.PI * 2);
@@ -241,20 +232,20 @@ const Insta = () => {
         ctx.fill();
       }
 
-      // Draw philosopher avatars in honeycomb arrangement
-      const baseAvatarSize = 80;
+      // Draw philosopher avatars spread across canvas
+      const baseAvatarSize = 140;
       
       avatarImages.forEach((img, i) => {
         const phil = adPhilosophers[i];
-        const px = honeycombLeft + (phil.x / 100) * honeycombWidth;
-        const py = honeycombTop + (phil.y / 100) * honeycombHeight;
+        const px = (phil.x / 100) * width;
+        const py = (phil.y / 100) * height;
         const avatarSize = baseAvatarSize * phil.size;
         
         ctx.save();
         
         // Warm glow behind avatar
-        const avatarGlow = ctx.createRadialGradient(px, py, avatarSize / 2 - 10, px, py, avatarSize / 2 + 20);
-        avatarGlow.addColorStop(0, "rgba(194, 139, 74, 0.35)");
+        const avatarGlow = ctx.createRadialGradient(px, py, avatarSize / 2 - 15, px, py, avatarSize / 2 + 30);
+        avatarGlow.addColorStop(0, "rgba(194, 139, 74, 0.4)");
         avatarGlow.addColorStop(1, "transparent");
         ctx.fillStyle = avatarGlow;
         ctx.fillRect(px - avatarSize, py - avatarSize, avatarSize * 2, avatarSize * 2);
@@ -264,93 +255,108 @@ const Insta = () => {
         ctx.arc(px, py, avatarSize / 2, 0, Math.PI * 2);
         ctx.closePath();
         ctx.clip();
+        ctx.globalAlpha = 0.4 + phil.size * 0.5;
         ctx.drawImage(img, px - avatarSize / 2, py - avatarSize / 2, avatarSize, avatarSize);
+        ctx.globalAlpha = 1;
         ctx.restore();
 
         // Border with opacity based on size
-        ctx.strokeStyle = `rgba(194, 139, 74, ${0.3 + phil.size * 0.4})`;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = `rgba(194, 139, 74, ${0.2 + phil.size * 0.4})`;
+        ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(px, py, avatarSize / 2, 0, Math.PI * 2);
         ctx.stroke();
       });
 
-      // Main tagline - using serif for Spectral feel
-      ctx.fillStyle = "rgba(232, 211, 185, 1)"; // cream color
-      ctx.font = "italic 300 52px Georgia, Spectral, serif";
+      // Helper function to draw glass panel
+      const drawGlassPanel = (x: number, y: number, w: number, h: number, radius: number) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // TOP GLASS PANEL - Logo & Tagline
+      const topPanelW = 500;
+      const topPanelH = 220;
+      const topPanelX = width / 2 - topPanelW / 2;
+      const topPanelY = 60;
+      
+      drawGlassPanel(topPanelX, topPanelY, topPanelW, topPanelH, 30);
+      
+      // Logo
+      const logoSize = 80;
+      ctx.drawImage(logo, width / 2 - logoSize / 2, topPanelY + 25, logoSize, logoSize);
+      
+      // Tagline
+      ctx.fillStyle = "rgba(232, 211, 185, 1)";
+      ctx.font = "italic 300 42px Georgia, Spectral, serif";
       ctx.textAlign = "center";
-      ctx.fillText("Ancient Wisdom", width / 2, 500);
-      ctx.fillText("for Modern Hearts", width / 2, 565);
+      ctx.fillText("Ancient Wisdom", width / 2, topPanelY + 145);
+      ctx.fillText("for Modern Hearts", width / 2, topPanelY + 195);
 
-      // Decorative divider
-      ctx.strokeStyle = "rgba(194, 139, 74, 0.5)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(width / 2 - 100, 610);
-      ctx.lineTo(width / 2 + 100, 610);
-      ctx.stroke();
+      // MIDDLE GLASS PANEL - Description
+      const midPanelW = 750;
+      const midPanelH = 280;
+      const midPanelX = width / 2 - midPanelW / 2;
+      const midPanelY = 520;
+      
+      drawGlassPanel(midPanelX, midPanelY, midPanelW, midPanelH, 30);
+      
+      ctx.fillStyle = "rgba(232, 211, 185, 0.95)";
+      ctx.font = "28px Courier, Cutive Mono, monospace";
+      ctx.fillText("Feeling lost? Stressed? Overwhelmed?", width / 2, midPanelY + 55);
+      
+      ctx.fillStyle = "rgba(232, 211, 185, 0.8)";
+      ctx.font = "24px Courier, Cutive Mono, monospace";
+      ctx.fillText("Chat with the wisdom of ages —", width / 2, midPanelY + 110);
+      ctx.fillText("Vivekananda, Buddha, Chanakya,", width / 2, midPanelY + 150);
+      ctx.fillText("Kabir, Vemana, and the Bhagavad Gita.", width / 2, midPanelY + 190);
+      ctx.fillText("They understood your struggles", width / 2, midPanelY + 240);
 
-      // Description - more content for Indian audience
-      ctx.fillStyle = "rgba(232, 211, 185, 0.85)";
-      ctx.font = "26px Courier, Cutive Mono, monospace";
+      // BOTTOM GLASS PANEL - Features & CTA
+      const botPanelW = 700;
+      const botPanelH = 280;
+      const botPanelX = width / 2 - botPanelW / 2;
+      const botPanelY = 1000;
       
-      const descLines = [
-        "Feeling lost? Stressed? Overwhelmed?",
-        "",
-        "Chat with the wisdom of ages —",
-        "Vivekananda, Buddha, Chanakya,",
-        "Kabir, Vemana, and the Bhagavad Gita.",
-        "",
-        "They understood your struggles",
-        "centuries before you were born.",
-      ];
+      drawGlassPanel(botPanelX, botPanelY, botPanelW, botPanelH, 30);
       
-      let descY = 680;
-      for (const line of descLines) {
-        ctx.fillText(line, width / 2, descY);
-        descY += 40;
-      }
-
-      // Features section
-      ctx.fillStyle = "rgba(194, 139, 74, 0.9)";
-      ctx.font = "bold 24px Georgia, serif";
-      
-      const features = [
-        "✦ Guidance for career, relationships & life",
-        "✦ Timeless philosophy, modern answers",
-        "✦ Free. Private. Always available.",
-      ];
-      
-      let featY = 1040;
-      for (const feat of features) {
-        ctx.fillText(feat, width / 2, featY);
-        featY += 38;
-      }
+      // Features
+      ctx.fillStyle = "rgba(194, 139, 74, 0.95)";
+      ctx.font = "24px Georgia, serif";
+      ctx.fillText("✦ Guidance for career, relationships & life", width / 2, botPanelY + 50);
+      ctx.fillText("✦ Timeless philosophy, modern answers", width / 2, botPanelY + 85);
+      ctx.fillText("✦ Free. Private. Always available.", width / 2, botPanelY + 120);
 
       // CTA Button
       const btnWidth = 380;
-      const btnHeight = 65;
+      const btnHeight = 60;
       const btnX = width / 2 - btnWidth / 2;
-      const btnY = 1180;
+      const btnY = botPanelY + 150;
       
       const btnGradient = ctx.createLinearGradient(btnX, btnY, btnX + btnWidth, btnY + btnHeight);
-      btnGradient.addColorStop(0, "#c28b4a"); // warm amber
+      btnGradient.addColorStop(0, "#c28b4a");
       btnGradient.addColorStop(1, "#a67339");
       
       ctx.fillStyle = btnGradient;
       ctx.beginPath();
-      ctx.roundRect(btnX, btnY, btnWidth, btnHeight, 32);
+      ctx.roundRect(btnX, btnY, btnWidth, btnHeight, 30);
       ctx.fill();
 
-      // CTA text
       ctx.fillStyle = "#1a1610";
-      ctx.font = "bold 26px Georgia, serif";
-      ctx.fillText("Chat with AI Guru →", width / 2, btnY + 42);
+      ctx.font = "bold 24px Georgia, serif";
+      ctx.fillText("Chat with AI Guru →", width / 2, btnY + 40);
 
-      // Handle/website
+      // Handle
       ctx.fillStyle = "rgba(194, 139, 74, 0.6)";
-      ctx.font = "20px Courier, monospace";
-      ctx.fillText("tejo.ai  •  @tejoguru", width / 2, height - 35);
+      ctx.font = "18px Courier, monospace";
+      ctx.fillText("tejo.ai  •  @tejoguru", width / 2, botPanelY + 260);
 
       // Download
       const link = document.createElement("a");
@@ -573,88 +579,87 @@ const Insta = () => {
                   key="ad"
                   className="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 ring-2 ring-primary/30 sm:row-span-2"
                 >
-                  <div className="aspect-[4/5] relative bg-gradient-to-br from-[#1a1610] via-[#2a2218] to-[#1a1610]">
+                  <div className="aspect-[4/5] relative bg-gradient-to-br from-[#1a1610] via-[#2a2218] to-[#1a1610] overflow-hidden">
                     {/* Warm glow effect */}
                     <div className="absolute inset-0 bg-gradient-radial from-amber-600/10 via-amber-800/5 to-transparent" />
                     
-                    {/* Content */}
-                    <div className="absolute inset-0 flex flex-col items-center p-4 text-foreground">
-                      {/* Logo */}
-                      <img src={tejoLogo} alt="Tejo" className="w-12 h-12 mb-2" />
+                    {/* BACKGROUND: Full honeycomb avatars */}
+                    <div className="absolute inset-0">
+                      {/* Filler circles */}
+                      {adFillerCircles.map((filler, i) => (
+                        <div
+                          key={`filler-${i}`}
+                          className="absolute rounded-full"
+                          style={{
+                            left: `${filler.x}%`,
+                            top: `${filler.y}%`,
+                            width: `${filler.size * 80}px`,
+                            height: `${filler.size * 80}px`,
+                            transform: 'translate(-50%, -50%)',
+                            backgroundColor: filler.color,
+                          }}
+                        />
+                      ))}
                       
-                      {/* Honeycomb philosopher avatars - Apple Watch style */}
-                      <div className="relative w-full h-28 mb-2">
-                        {/* Filler circles */}
-                        {adFillerCircles.map((filler, i) => (
-                          <div
-                            key={`filler-${i}`}
-                            className="absolute rounded-full"
-                            style={{
-                              left: `${filler.x}%`,
-                              top: `${filler.y}%`,
-                              width: `${filler.size * 50}px`,
-                              height: `${filler.size * 50}px`,
-                              transform: 'translate(-50%, -50%)',
-                              backgroundColor: filler.color,
-                            }}
-                          />
-                        ))}
+                      {/* Philosopher avatars */}
+                      {adPhilosophers.map((phil) => (
+                        <div
+                          key={phil.name}
+                          className="absolute rounded-full overflow-hidden border-2 border-primary/40"
+                          style={{
+                            left: `${phil.x}%`,
+                            top: `${phil.y}%`,
+                            width: `${phil.size * 70}px`,
+                            height: `${phil.size * 70}px`,
+                            transform: 'translate(-50%, -50%)',
+                            opacity: 0.4 + phil.size * 0.4,
+                            zIndex: Math.round(phil.size * 10),
+                          }}
+                        >
+                          <img src={phil.avatar} alt={phil.name} className="w-full h-full object-cover" />
+                        </div>
+                      ))}
+                    </div>
+                    
+                    {/* FOREGROUND: Glass-blurred text panels */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-between p-4">
+                      {/* Top glass panel - Logo & Tagline */}
+                      <div className="backdrop-blur-md bg-black/30 rounded-2xl px-4 py-3 border border-white/10">
+                        <img src={tejoLogo} alt="Tejo" className="w-10 h-10 mx-auto mb-2" />
+                        <p className="text-base italic font-heading text-center text-[hsl(40,35%,92%)]">Ancient Wisdom</p>
+                        <p className="text-base italic font-heading text-center text-[hsl(40,35%,92%)]">for Modern Hearts</p>
+                      </div>
+                      
+                      {/* Middle glass panel - Description */}
+                      <div className="backdrop-blur-md bg-black/40 rounded-2xl px-4 py-3 border border-white/10 max-w-[90%]">
+                        <p className="text-[10px] font-mono text-[hsl(40,35%,92%)]/90 text-center mb-2">
+                          Feeling lost? Stressed? Overwhelmed?
+                        </p>
+                        <p className="text-[9px] font-mono text-[hsl(40,35%,92%)]/70 text-center">
+                          Chat with the wisdom of ages —<br />
+                          Vivekananda, Buddha, Chanakya,<br />
+                          Kabir, Vemana & Bhagavad Gita.
+                        </p>
+                      </div>
+                      
+                      {/* Bottom glass panel - Features & CTA */}
+                      <div className="backdrop-blur-md bg-black/40 rounded-2xl px-4 py-3 border border-white/10">
+                        <div className="text-[9px] text-primary/90 space-y-0.5 mb-3 text-center">
+                          <p>✦ Guidance for career, relationships & life</p>
+                          <p>✦ Timeless philosophy, modern answers</p>
+                          <p>✦ Free. Private. Always available.</p>
+                        </div>
                         
-                        {/* Philosopher avatars */}
-                        {adPhilosophers.map((phil) => (
-                          <div
-                            key={phil.name}
-                            className="absolute rounded-full overflow-hidden border-2 border-primary/40"
-                            style={{
-                              left: `${phil.x}%`,
-                              top: `${phil.y}%`,
-                              width: `${phil.size * 40}px`,
-                              height: `${phil.size * 40}px`,
-                              transform: 'translate(-50%, -50%)',
-                              opacity: 0.5 + phil.size * 0.5,
-                              zIndex: Math.round(phil.size * 10),
-                            }}
-                          >
-                            <img src={phil.avatar} alt={phil.name} className="w-full h-full object-cover" />
-                          </div>
-                        ))}
+                        <div className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-xs font-semibold text-center">
+                          Chat with AI Guru →
+                        </div>
+                        
+                        <p className="text-[8px] text-primary/50 mt-2 font-mono text-center">tejo.ai • @tejoguru</p>
                       </div>
-                      
-                      {/* Tagline */}
-                      <p className="text-xl italic font-heading text-center mb-0.5 text-[hsl(40,35%,92%)]">Ancient Wisdom</p>
-                      <p className="text-xl italic font-heading text-center mb-3 text-[hsl(40,35%,92%)]">for Modern Hearts</p>
-                      
-                      {/* Divider */}
-                      <div className="w-16 h-0.5 bg-primary/40 mb-4" />
-                      
-                      {/* Description */}
-                      <div className="text-xs font-mono text-[hsl(40,35%,92%)]/80 text-center space-y-1.5 mb-4">
-                        <p>Feeling lost? Stressed? Overwhelmed?</p>
-                        <p className="mt-2">Chat with the wisdom of ages —</p>
-                        <p>Vivekananda, Buddha, Chanakya,</p>
-                        <p>Kabir, Vemana, and the Bhagavad Gita.</p>
-                        <p className="mt-2">They understood your struggles</p>
-                        <p>centuries before you were born.</p>
-                      </div>
-                      
-                      {/* Features */}
-                      <div className="text-xs text-primary/90 space-y-1 mb-4 text-center">
-                        <p>✦ Guidance for career, relationships & life</p>
-                        <p>✦ Timeless philosophy, modern answers</p>
-                        <p>✦ Free. Private. Always available.</p>
-                      </div>
-                      
-                      {/* CTA Button */}
-                      <div className="bg-primary text-primary-foreground px-5 py-2 rounded-full text-sm font-semibold">
-                        Chat with AI Guru →
-                      </div>
-                      
-                      {/* Handle */}
-                      <p className="text-xs text-primary/50 mt-3 font-mono">tejo.ai • @tejoguru</p>
                     </div>
 
                     {/* Download overlay */}
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-20">
                       <Button
                         onClick={downloadAdImage}
                         disabled={downloading === "ad"}
@@ -667,7 +672,7 @@ const Insta = () => {
                   </div>
                   
                   {/* Badge */}
-                  <div className="absolute top-3 left-3 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full font-medium">
+                  <div className="absolute top-3 left-3 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full font-medium z-10">
                     AD
                   </div>
                 </div>

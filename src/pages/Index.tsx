@@ -444,6 +444,14 @@ const Index = () => {
               <span className="font-heading text-xl md:text-2xl tracking-wide">Tejo</span>
             </div>
             
+            {/* Chat link */}
+            <button
+              onClick={() => navigate("/chat")}
+              className="text-primary hover:text-primary/80 text-sm font-body transition-colors"
+            >
+              Chat
+            </button>
+            
             {/* Tagline */}
             <p className="text-muted-foreground text-sm font-body">
               Ancient Wisdom, Modern Lives.

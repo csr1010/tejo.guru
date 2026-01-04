@@ -548,9 +548,23 @@ const Chat = () => {
       if (data.success) {
         // Clean the reply by removing any JSON block that might be included
         let cleanReply = data.reply || "";
+        
+        // Remove ```json code blocks
         const jsonBlockIndex = cleanReply.indexOf("```json");
         if (jsonBlockIndex !== -1) {
           cleanReply = cleanReply.substring(0, jsonBlockIndex).trim();
+        }
+        
+        // Remove raw JSON objects at the end (e.g., { "reply": ..., "poems": ... })
+        const rawJsonMatch = cleanReply.match(/\n\s*\{\s*\n?\s*"reply"/);
+        if (rawJsonMatch && rawJsonMatch.index !== undefined) {
+          cleanReply = cleanReply.substring(0, rawJsonMatch.index).trim();
+        }
+        
+        // Also handle JSON that starts with { directly on a new line
+        const jsonStartMatch = cleanReply.match(/\n\s*\{[\s\S]*"poems"[\s\S]*\}$/);
+        if (jsonStartMatch && jsonStartMatch.index !== undefined) {
+          cleanReply = cleanReply.substring(0, jsonStartMatch.index).trim();
         }
         
         const assistantMessage: Message = {

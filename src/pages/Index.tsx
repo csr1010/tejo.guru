@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import tejoLogo from "@/assets/tejo-logo.png";
 import { trackChatButtonClick, trackChatButtonHover, trackPageView } from "@/lib/tracking";
 import WaitlistModal from "@/components/WaitlistModal";
-import { MessageCircle, Lock, Calendar, UserCircle } from "lucide-react";
+import { MessageCircle, Lock, Calendar, UserCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -187,8 +187,9 @@ const Index = () => {
                 navigate("/chat");
               }}
               onMouseEnter={() => trackChatButtonHover()}
-              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,50%,32%)] text-white hover:bg-[hsl(142,50%,28%)] transition-colors"
+              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,45%,25%)] text-white hover:bg-[hsl(142,45%,20%)] transition-colors flex items-center gap-2"
             >
+              <Send className="w-4 h-4" />
               Chat
             </button>
           </div>
@@ -447,8 +448,9 @@ const Index = () => {
             {/* Chat link */}
             <button
               onClick={() => navigate("/chat")}
-              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,50%,32%)] text-white hover:bg-[hsl(142,50%,28%)] transition-colors"
+              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,45%,25%)] text-white hover:bg-[hsl(142,45%,20%)] transition-colors flex items-center gap-2"
             >
+              <Send className="w-4 h-4" />
               Chat
             </button>
             

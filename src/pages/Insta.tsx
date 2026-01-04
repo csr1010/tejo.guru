@@ -31,6 +31,7 @@ interface AdCard {
   philosopher: string;
   avatar: string;
   message: string;
+  tags: string[];
 }
 
 type CardType = QuoteCard | AdCard;
@@ -42,6 +43,7 @@ const ads: AdCard[] = [
     philosopher: "Bhagavad Gita",
     avatar: gita,
     message: "The timeless conversation between Krishna and Arjuna — now on Tejo AI to guide you through your battles.",
+    tags: ["Burnout", "Work Pressure", "Life Decisions"],
   },
   {
     id: "ad-vivekananda",
@@ -49,6 +51,7 @@ const ads: AdCard[] = [
     philosopher: "Swami Vivekananda",
     avatar: vivekananda,
     message: "The Swami who electrified the world — now on Tejo AI to awaken the lion within you.",
+    tags: ["Mindfulness", "Self-Doubt", "Finding Purpose"],
   },
 ];
 
@@ -276,13 +279,47 @@ const Insta = () => {
       // Tagline
       ctx.fillStyle = "rgba(194, 139, 74, 0.9)";
       ctx.font = "italic 32px Georgia, Spectral, serif";
-      ctx.fillText("Bridging ancient wisdom for modern hearts", size / 2, 700);
+      ctx.fillText("Bridging ancient wisdom for modern hearts", size / 2, 680);
+
+      // Target audience pills
+      const tags = ad.tags;
+      const pillY = 740;
+      const pillHeight = 36;
+      const pillPadding = 24;
+      const pillGap = 16;
+      
+      ctx.font = "18px Arial, sans-serif";
+      let totalPillWidth = 0;
+      const pillWidths = tags.map(tag => ctx.measureText(tag).width + pillPadding * 2);
+      totalPillWidth = pillWidths.reduce((sum, w) => sum + w, 0) + pillGap * (tags.length - 1);
+      let pillX = (size - totalPillWidth) / 2;
+      
+      for (let i = 0; i < tags.length; i++) {
+        const tag = tags[i];
+        const pw = pillWidths[i];
+        
+        // Pill background
+        ctx.fillStyle = "rgba(194, 139, 74, 0.2)";
+        ctx.strokeStyle = "rgba(194, 139, 74, 0.4)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY - pillHeight / 2, pw, pillHeight, pillHeight / 2);
+        ctx.fill();
+        ctx.stroke();
+        
+        // Pill text
+        ctx.fillStyle = "rgba(194, 139, 74, 1)";
+        ctx.textAlign = "center";
+        ctx.fillText(tag, pillX + pw / 2, pillY + 6);
+        
+        pillX += pw + pillGap;
+      }
 
       // CTA Button
-      const btnWidth = 340;
+      const btnWidth = 380;
       const btnHeight = 60;
       const btnX = size / 2 - btnWidth / 2;
-      const btnY = 800;
+      const btnY = 820;
       
       const btnGradient = ctx.createLinearGradient(btnX, btnY, btnX + btnWidth, btnY + btnHeight);
       btnGradient.addColorStop(0, "#c28b4a");
@@ -296,7 +333,8 @@ const Insta = () => {
       // CTA text
       ctx.fillStyle = "#1a1610";
       ctx.font = "bold 24px Georgia, serif";
-      ctx.fillText("Chat Now →", size / 2, btnY + 40);
+      ctx.textAlign = "center";
+      ctx.fillText("Chat now with Tejo", size / 2, btnY + 40);
 
       // Download
       const link = document.createElement("a");
@@ -541,22 +579,28 @@ const Insta = () => {
                       <div className="w-12 h-0.5 bg-primary/40 mb-4" />
                       
                       {/* Main message */}
-                      <p className="text-lg italic font-heading text-center mb-4 text-[hsl(40,35%,92%)] leading-relaxed max-w-xs">
+                      <p className="text-lg italic font-heading text-center mb-3 text-[hsl(40,35%,92%)] leading-relaxed max-w-xs">
                         {adCard.message}
                       </p>
                       
+                      {/* Target audience pills */}
+                      <div className="flex flex-wrap justify-center gap-2 mb-4">
+                        {adCard.tags.map((tag) => (
+                          <span key={tag} className="text-xs bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded-full">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      
                       {/* Tagline */}
-                      <p className="text-sm text-primary/80 italic mb-5">
+                      <p className="text-sm text-primary/80 italic mb-4">
                         Bridging ancient wisdom for modern hearts
                       </p>
                       
                       {/* CTA Button */}
                       <div className="bg-primary text-primary-foreground px-5 py-2 rounded-full text-sm font-semibold">
-                        Chat Now →
+                        Chat now with Tejo
                       </div>
-                      
-                      {/* Handle */}
-                      <p className="text-xs text-primary/50 mt-3 font-mono">tejo.ai • @tejoguru</p>
                     </div>
 
                     {/* Download overlay */}

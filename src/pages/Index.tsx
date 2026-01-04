@@ -87,12 +87,22 @@ const Index = () => {
     }
     
     setIsSubmittingWaitlist(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    toast.success("You're on the waitlist! We'll be in touch soon.");
-    setWaitlistEmail("");
-    setIsSubmittingWaitlist(false);
+    try {
+      const response = await fetch("https://nriroots.com/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: waitlistEmail.trim() }),
+      });
+      
+      if (!response.ok) throw new Error("Failed to join waitlist");
+      
+      toast.success("You're on the waitlist! We'll be in touch soon.");
+      setWaitlistEmail("");
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmittingWaitlist(false);
+    }
   };
 
   // Track page view on mount

@@ -20,13 +20,23 @@ const WaitlistModal = ({ isOpen, onClose }: WaitlistModalProps) => {
     }
     
     setIsSubmitting(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    toast.success("You're on the waitlist! We'll be in touch soon.");
-    setEmail("");
-    setIsSubmitting(false);
-    onClose();
+    try {
+      const response = await fetch("https://nriroots.com/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      
+      if (!response.ok) throw new Error("Failed to join waitlist");
+      
+      toast.success("You're on the waitlist! We'll be in touch soon.");
+      setEmail("");
+      onClose();
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;

@@ -304,44 +304,85 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Pain points - 3 column grid */}
-        <div className="w-full mt-8 md:mt-16 py-8 md:py-16 relative">
-          {/* Dotted background with fade to bottom */}
-          <div 
-            className="absolute inset-0"
-            style={{
-              backgroundImage: 'radial-gradient(circle, hsl(var(--muted-foreground)) 1px, transparent 1px)',
-              backgroundSize: '24px 24px',
-              maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%)'
-            }}
-          />
-          <div className="max-w-4xl mx-auto px-2 md:px-12">
-            <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-6 md:mb-10 relative z-10">
-              Why this matters
+        {/* Join Waitlist Section */}
+        <div className="w-full mt-8 md:mt-16 py-8 md:py-16">
+          <div className="max-w-2xl mx-auto text-center">
+            <h2 className="font-heading text-2xl md:text-3xl text-foreground mb-4">
+              Join the Waitlist
+            </h2>
+            <p className="text-sm md:text-base text-muted-foreground mb-8">
+              Get early access to the full Tejo experience
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-8 relative z-10">
-              {painPoints.map((point, index) => (
-                <div
-                  key={point.text}
-                  ref={(el) => (pointRefs.current[index] = el)}
-                  data-index={index}
-                  className={`
-                    transition-all duration-700 ease-out
-                    ${visiblePoints.includes(index) 
-                      ? "opacity-100 translate-y-0" 
-                      : "opacity-0 translate-y-8"
-                    }
-                  `}
-                  style={{ transitionDelay: `${index * 100}ms` }}
+
+            {/* Features grid */}
+            <div className="flex flex-col gap-3 mb-8 max-w-sm mx-auto">
+              {[
+                {
+                  icon: MessageCircle,
+                  title: "Unlimited Conversations",
+                  description: "Chat as much as you need, without limits"
+                },
+                {
+                  icon: Lock,
+                  title: "Completely Private",
+                  description: "Your conversations are encrypted and secure"
+                },
+                {
+                  icon: UserCircle,
+                  title: "Tailored Life Coach",
+                  description: "Personalized guidance based on your journey"
+                },
+                {
+                  icon: Calendar,
+                  title: "Calendar Integration",
+                  description: "Sync with your schedule for mindful reminders"
+                }
+              ].map((feature) => (
+                <div 
+                  key={feature.title}
+                  className="flex items-start gap-3 p-4 rounded-lg bg-muted/30 text-left"
                 >
-                  <div className="font-body p-3 md:p-6 md:aspect-square flex flex-col items-center justify-center text-center">
-                    <span className="text-primary text-3xl md:text-5xl font-light">{point.stat}</span>
-                    <p className="text-foreground/70 text-xs md:text-base mt-2 md:mt-3">{point.text}</p>
+                  <div className="p-1.5 bg-primary/10 rounded-md flex-shrink-0">
+                    <feature.icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-medium text-foreground">
+                      {feature.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {feature.description}
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
+
+            <div className="flex flex-col items-center gap-3 max-w-sm mx-auto">
+              <Input
+                type="email"
+                placeholder="Enter your email"
+                value={waitlistEmail}
+                onChange={(e) => setWaitlistEmail(e.target.value)}
+                className="bg-background w-full"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleWaitlistSubmit();
+                  }
+                }}
+              />
+              <Button 
+                onClick={handleWaitlistSubmit}
+                disabled={isSubmittingWaitlist}
+                className="w-full"
+              >
+                {isSubmittingWaitlist ? "Joining..." : "Join the Waitlist"}
+              </Button>
+            </div>
+
+            <p className="text-xs text-muted-foreground text-center mt-4">
+              We'll notify you when your spot is ready
+            </p>
           </div>
         </div>
       </main>
@@ -352,80 +393,43 @@ const Index = () => {
         onClose={() => setShowWaitlistModal(false)} 
       />
 
-      {/* Join Waitlist Section */}
+      {/* Pain points - 3 column grid */}
       <section className="relative z-10 w-full px-4 md:px-6 py-16 md:py-20">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 className="font-heading text-2xl md:text-3xl text-foreground mb-4">
-            Join the Waitlist
-          </h2>
-          <p className="text-sm md:text-base text-muted-foreground mb-8">
-            Get early access to the full Tejo experience
+        {/* Dotted background with fade to bottom */}
+        <div 
+          className="absolute inset-0"
+          style={{
+            backgroundImage: 'radial-gradient(circle, hsl(var(--muted-foreground)) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%)'
+          }}
+        />
+        <div className="max-w-4xl mx-auto px-2 md:px-12">
+          <p className="font-body text-muted-foreground/50 text-xs uppercase tracking-widest text-center mb-6 md:mb-10 relative z-10">
+            Why this matters
           </p>
-
-          {/* Features grid */}
-          <div className="flex flex-col gap-3 mb-8 max-w-sm mx-auto">
-            {[
-              {
-                icon: MessageCircle,
-                title: "Unlimited Conversations",
-                description: "Chat as much as you need, without limits"
-              },
-              {
-                icon: Lock,
-                title: "Completely Private",
-                description: "Your conversations are encrypted and secure"
-              },
-              {
-                icon: UserCircle,
-                title: "Tailored Life Coach",
-                description: "Personalized guidance based on your journey"
-              },
-              {
-                icon: Calendar,
-                title: "Calendar Integration",
-                description: "Sync with your schedule for mindful reminders"
-              }
-            ].map((feature) => (
-              <div 
-                key={feature.title}
-                className="flex items-start gap-3 p-4 rounded-lg bg-muted/30 text-left"
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-8 relative z-10">
+            {painPoints.map((point, index) => (
+              <div
+                key={point.text}
+                ref={(el) => (pointRefs.current[index] = el)}
+                data-index={index}
+                className={`
+                  transition-all duration-700 ease-out
+                  ${visiblePoints.includes(index) 
+                    ? "opacity-100 translate-y-0" 
+                    : "opacity-0 translate-y-8"
+                  }
+                `}
+                style={{ transitionDelay: `${index * 100}ms` }}
               >
-                <div className="p-1.5 bg-primary/10 rounded-md flex-shrink-0">
-                  <feature.icon className="w-4 h-4 text-primary" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium text-foreground">
-                    {feature.title}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    {feature.description}
-                  </p>
+                <div className="font-body p-3 md:p-6 md:aspect-square flex flex-col items-center justify-center text-center">
+                  <span className="text-primary text-3xl md:text-5xl font-light">{point.stat}</span>
+                  <p className="text-foreground/70 text-xs md:text-base mt-2 md:mt-3">{point.text}</p>
                 </div>
               </div>
             ))}
-          </div>
-
-          <div className="flex flex-col items-center gap-3 max-w-sm mx-auto">
-            <Input
-              type="email"
-              placeholder="Enter your email"
-              value={waitlistEmail}
-              onChange={(e) => setWaitlistEmail(e.target.value)}
-              className="bg-background w-full"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleWaitlistSubmit();
-                }
-              }}
-            />
-            <Button 
-              onClick={handleWaitlistSubmit}
-              disabled={isSubmittingWaitlist}
-              className="w-full"
-            >
-              {isSubmittingWaitlist ? "Joining..." : "Join the Waitlist"}
-            </Button>
           </div>
         </div>
       </section>

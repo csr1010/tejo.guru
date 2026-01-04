@@ -546,9 +546,16 @@ const Chat = () => {
       const data = await response.json();
 
       if (data.success) {
+        // Clean the reply by removing any JSON block that might be included
+        let cleanReply = data.reply || "";
+        const jsonBlockIndex = cleanReply.indexOf("```json");
+        if (jsonBlockIndex !== -1) {
+          cleanReply = cleanReply.substring(0, jsonBlockIndex).trim();
+        }
+        
         const assistantMessage: Message = {
           role: "assistant",
-          content: data.reply,
+          content: cleanReply,
           timestamp: Date.now(),
           poems: data.poems,
           guidance: data.guidance,

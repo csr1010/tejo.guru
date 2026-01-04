@@ -48,7 +48,7 @@ const ads: AdCard[] = [
     type: "ad",
     philosopher: "Swami Vivekananda",
     avatar: vivekananda,
-    message: "The monk who electrified the world — now on Tejo AI to awaken the lion within you.",
+    message: "The Swami who electrified the world — now on Tejo AI to awaken the lion within you.",
   },
 ];
 

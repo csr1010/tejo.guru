@@ -43,7 +43,7 @@ const ads: AdCard[] = [
     philosopher: "Bhagavad Gita",
     avatar: gita,
     message: "The timeless conversation between Krishna and Arjuna — now on Tejo AI to guide you through your battles.",
-    tags: ["Burnout", "Work Pressure", "Anxiety", "Life Decisions"],
+    tags: ["Burnout", "Work Pressure", "Anxiety", "Life Decisions", "Overthinking"],
   },
   {
     id: "ad-vivekananda",

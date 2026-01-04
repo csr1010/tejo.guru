@@ -43,7 +43,7 @@ const ads: AdCard[] = [
     philosopher: "Bhagavad Gita",
     avatar: gita,
     message: "The timeless conversation between Krishna and Arjuna — now on Tejo AI to guide you through your battles.",
-    tags: ["Burnout", "Work Pressure", "Life Decisions"],
+    tags: ["Burnout", "Work Pressure", "Life Decisions", "Anxiety", "Career Confusion", "Overthinking", "Lack of Motivation"],
   },
   {
     id: "ad-vivekananda",
@@ -51,7 +51,7 @@ const ads: AdCard[] = [
     philosopher: "Swami Vivekananda",
     avatar: vivekananda,
     message: "The Swami who electrified the world — now on Tejo AI to awaken the lion within you.",
-    tags: ["Mindfulness", "Self-Doubt", "Finding Purpose"],
+    tags: ["Self-Doubt", "Fear of Failure", "Finding Purpose", "Low Confidence", "Procrastination", "Feeling Lost", "Imposter Syndrome"],
   },
 ];
 
@@ -278,41 +278,52 @@ const Insta = () => {
 
       // Tagline
       ctx.fillStyle = "rgba(194, 139, 74, 0.9)";
-      ctx.font = "italic 32px Georgia, Spectral, serif";
-      ctx.fillText("Bridging ancient wisdom for modern hearts", size / 2, 680);
+      ctx.font = "italic 28px Georgia, Spectral, serif";
+      ctx.fillText("Bridging ancient wisdom for modern day problems", size / 2, 660);
 
-      // Target audience pills
+      // Target audience pills - two rows
       const tags = ad.tags;
-      const pillY = 740;
-      const pillHeight = 36;
-      const pillPadding = 24;
-      const pillGap = 16;
+      const pillHeight = 32;
+      const pillPadding = 18;
+      const pillGap = 12;
+      const rowGap = 14;
       
-      ctx.font = "18px Arial, sans-serif";
-      let totalPillWidth = 0;
-      const pillWidths = tags.map(tag => ctx.measureText(tag).width + pillPadding * 2);
-      totalPillWidth = pillWidths.reduce((sum, w) => sum + w, 0) + pillGap * (tags.length - 1);
-      let pillX = (size - totalPillWidth) / 2;
+      ctx.font = "16px Arial, sans-serif";
       
-      for (let i = 0; i < tags.length; i++) {
-        const tag = tags[i];
-        const pw = pillWidths[i];
+      // Split tags into two rows
+      const row1 = tags.slice(0, 4);
+      const row2 = tags.slice(4);
+      
+      const drawPillRow = (rowTags: string[], yPos: number) => {
+        const pillWidths = rowTags.map(tag => ctx.measureText(tag).width + pillPadding * 2);
+        const totalWidth = pillWidths.reduce((sum, w) => sum + w, 0) + pillGap * (rowTags.length - 1);
+        let pillX = (size - totalWidth) / 2;
         
-        // Pill background
-        ctx.fillStyle = "rgba(194, 139, 74, 0.2)";
-        ctx.strokeStyle = "rgba(194, 139, 74, 0.4)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(pillX, pillY - pillHeight / 2, pw, pillHeight, pillHeight / 2);
-        ctx.fill();
-        ctx.stroke();
-        
-        // Pill text
-        ctx.fillStyle = "rgba(194, 139, 74, 1)";
-        ctx.textAlign = "center";
-        ctx.fillText(tag, pillX + pw / 2, pillY + 6);
-        
-        pillX += pw + pillGap;
+        for (let i = 0; i < rowTags.length; i++) {
+          const tag = rowTags[i];
+          const pw = pillWidths[i];
+          
+          // Pill background
+          ctx.fillStyle = "rgba(194, 139, 74, 0.2)";
+          ctx.strokeStyle = "rgba(194, 139, 74, 0.4)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(pillX, yPos - pillHeight / 2, pw, pillHeight, pillHeight / 2);
+          ctx.fill();
+          ctx.stroke();
+          
+          // Pill text
+          ctx.fillStyle = "rgba(194, 139, 74, 1)";
+          ctx.textAlign = "center";
+          ctx.fillText(tag, pillX + pw / 2, yPos + 5);
+          
+          pillX += pw + pillGap;
+        }
+      };
+      
+      drawPillRow(row1, 720);
+      if (row2.length > 0) {
+        drawPillRow(row2, 720 + pillHeight + rowGap);
       }
 
       // CTA Button
@@ -583,19 +594,19 @@ const Insta = () => {
                         {adCard.message}
                       </p>
                       
+                      {/* Tagline */}
+                      <p className="text-sm text-primary/80 italic mb-3">
+                        Bridging ancient wisdom for modern day problems
+                      </p>
+                      
                       {/* Target audience pills */}
-                      <div className="flex flex-wrap justify-center gap-2 mb-4">
+                      <div className="flex flex-wrap justify-center gap-1.5 mb-4 max-w-[280px]">
                         {adCard.tags.map((tag) => (
-                          <span key={tag} className="text-xs bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded-full">
+                          <span key={tag} className="text-[10px] bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded-full">
                             {tag}
                           </span>
                         ))}
                       </div>
-                      
-                      {/* Tagline */}
-                      <p className="text-sm text-primary/80 italic mb-4">
-                        Bridging ancient wisdom for modern hearts
-                      </p>
                       
                       {/* CTA Button */}
                       <div className="bg-primary text-primary-foreground px-5 py-2 rounded-full text-sm font-semibold">

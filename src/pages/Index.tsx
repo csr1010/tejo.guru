@@ -88,7 +88,7 @@ const Index = () => {
     
     setIsSubmittingWaitlist(true);
     try {
-      const response = await fetch("https://nriroots.com/api/waitlist", {
+      const response = await fetch("https://nriroots-production.up.railway.app/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: waitlistEmail.trim() }),

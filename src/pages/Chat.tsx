@@ -782,33 +782,9 @@ const Chat = () => {
               <p className="text-sm text-muted-foreground mb-3">
                 You've reached the message limit for this conversation
               </p>
-              <p className="text-base font-medium text-foreground mb-4">
-                Join the Waitlist for Unlimited Access
-              </p>
-              <form 
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const form = e.target as HTMLFormElement;
-                  const emailInput = form.elements.namedItem('waitlist-email') as HTMLInputElement;
-                  if (emailInput?.value) {
-                    console.log('[Waitlist] Email submitted:', emailInput.value);
-                    // TODO: Send to backend
-                    emailInput.value = '';
-                  }
-                }}
-                className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto"
-              >
-                <input
-                  type="email"
-                  name="waitlist-email"
-                  placeholder="Enter your email"
-                  required
-                  className="flex-1 px-4 py-2 bg-background border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                />
-                <Button type="submit" className="px-6">
-                  Join Waitlist
-                </Button>
-              </form>
+              <Button onClick={handleWaitlistTrigger} className="px-6">
+                Join Waitlist
+              </Button>
             </div>
           </div>
         ) : (

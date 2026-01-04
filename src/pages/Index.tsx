@@ -447,7 +447,7 @@ const Index = () => {
             {/* Chat link */}
             <button
               onClick={() => navigate("/chat")}
-              className="text-primary hover:text-primary/80 text-sm font-body transition-colors"
+              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,50%,32%)] text-white hover:bg-[hsl(142,50%,28%)] transition-colors"
             >
               Chat
             </button>

@@ -41,14 +41,14 @@ const ads: AdCard[] = [
     type: "ad",
     philosopher: "Bhagavad Gita",
     avatar: gita,
-    message: "For the first time ever — you can interact with the Bhagavad Gita to help you resolve your modern day problems.",
+    message: "The 5000-year-old conversation between Krishna and Arjuna — now ready to guide you through your battles.",
   },
   {
     id: "ad-vivekananda",
     type: "ad",
     philosopher: "Swami Vivekananda",
     avatar: vivekananda,
-    message: "For the first time ever — you can interact with Swami Vivekananda to help you resolve your modern day problems.",
+    message: "The monk who electrified the world — now here to awaken the lion within you.",
   },
 ];
 

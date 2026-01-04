@@ -353,7 +353,7 @@ const Index = () => {
           </p>
 
           {/* Features grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          <div className="flex flex-col gap-3 mb-8 max-w-sm mx-auto">
             {[
               {
                 icon: MessageCircle,

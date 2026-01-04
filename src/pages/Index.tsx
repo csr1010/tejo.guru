@@ -395,16 +395,10 @@ const Index = () => {
               <span className="font-heading text-xl md:text-2xl tracking-wide">Tejo</span>
             </div>
             
-            {/* Features */}
-            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 text-muted-foreground text-sm font-body">
-              <span>Free to use</span>
-              <span className="hidden md:block">•</span>
-              <span>No data storage</span>
-              <span className="hidden md:block">•</span>
-              <span>No tracking</span>
-              <span className="hidden md:block">•</span>
-              <span>Open wisdom</span>
-            </div>
+            {/* Tagline */}
+            <p className="text-muted-foreground text-sm font-body">
+              Ancient Wisdom, Modern Lives.
+            </p>
             
             {/* Contact & Copyright */}
             <div className="flex flex-col items-center gap-3 mt-4 pt-6 border-t border-border w-full">

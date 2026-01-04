@@ -5,6 +5,8 @@ import { trackChatButtonClick, trackChatButtonHover, trackPageView } from "@/lib
 import WaitlistModal from "@/components/WaitlistModal";
 import { MessageCircle, Lock, Calendar, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import vemanaImg from "@/assets/philosophers/vemana.png";
 import kabirImg from "@/assets/philosophers/kabir.png";
 import kalidasaImg from "@/assets/philosophers/kalidasa.png";
@@ -73,8 +75,25 @@ const Index = () => {
   const [activePhilosopher, setActivePhilosopher] = useState(0);
   const [headerVisible, setHeaderVisible] = useState(true);
   const [showWaitlistModal, setShowWaitlistModal] = useState(false);
+  const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [isSubmittingWaitlist, setIsSubmittingWaitlist] = useState(false);
   const lastScrollY = useRef(0);
   const pointRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const handleWaitlistSubmit = async () => {
+    if (!waitlistEmail.trim() || !waitlistEmail.includes("@")) {
+      toast.error("Please enter a valid email");
+      return;
+    }
+    
+    setIsSubmittingWaitlist(true);
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    toast.success("You're on the waitlist! We'll be in touch soon.");
+    setWaitlistEmail("");
+    setIsSubmittingWaitlist(false);
+  };
 
   // Track page view on mount
   useEffect(() => {
@@ -376,12 +395,28 @@ const Index = () => {
             ))}
           </div>
 
-          <Button 
-            onClick={() => setShowWaitlistModal(true)}
-            className="px-8"
-          >
-            Join the Waitlist
-          </Button>
+          <div className="flex flex-col items-center gap-3 max-w-sm mx-auto">
+            <Input
+              type="email"
+              placeholder="Enter your email"
+              value={waitlistEmail}
+              onChange={(e) => setWaitlistEmail(e.target.value)}
+              className="bg-background w-full"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleWaitlistSubmit();
+                }
+              }}
+            />
+            <Button 
+              onClick={handleWaitlistSubmit}
+              disabled={isSubmittingWaitlist}
+              className="w-full"
+            >
+              {isSubmittingWaitlist ? "Joining..." : "Join the Waitlist"}
+            </Button>
+          </div>
         </div>
       </section>
 

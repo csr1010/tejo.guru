@@ -707,132 +707,181 @@ const Chat = () => {
           </div>
         </header>
 
-        {/* Messages area */}
-      <main className="flex-1 overflow-y-auto px-4 md:px-6 py-6 min-h-0">
-        <div className="max-w-2xl mx-auto space-y-3">
-          {messages.length === 0 && (
-            <div className="text-center py-20 animate-fade-in">
-              <p className="font-body text-muted-foreground text-sm leading-relaxed">
-                What weighs on your mind tonight?
-              </p>
-              <p className="font-body text-muted-foreground/50 text-xs mt-4">
-                speak freely, without judgment
-              </p>
-            </div>
-          )}
-
-          {messages.map((message, index) => {
-            // Get unique poets with their poems
-            const poetsWithPoems = message.poems?.reduce((acc, poem) => {
-              if (poem.poet_key && !acc.find(p => p.poet_key === poem.poet_key)) {
-                acc.push({ 
-                  poet_key: poem.poet_key, 
-                  poet: poem.poet,
-                  text: poem.text || '',
-                  meaning: poem.meaning || ''
-                });
-              }
-              return acc;
-            }, [] as Array<{ poet_key: string; poet: string; text: string; meaning: string }>) || [];
-
-            return (
-              <MessageBubble
-                key={index}
-                message={message}
-                poetsWithPoems={poetsWithPoems}
-                onRetry={handleRetry}
-                onLike={() => handleLike(index)}
-                onCalendarClick={handleWaitlistTrigger}
-              />
-            );
-          })}
-
-          {isLoading && (
-            <div className="flex justify-start animate-fade-in">
-              <div className="bg-muted/60 px-4 py-3 rounded-2xl rounded-bl-md">
-                {/* Mini honeycomb thinking animation */}
-                <div className="relative w-28 h-24">
-                  {thinkingPhilosophers.slice(0, 6).map((philosopher, index) => {
-                    // Mini honeycomb positions
-                    const positions = [
-                      { x: 50, y: 50 },  // center
-                      { x: 20, y: 30 },  // top-left
-                      { x: 80, y: 30 },  // top-right
-                      { x: 20, y: 70 },  // bottom-left
-                      { x: 80, y: 70 },  // bottom-right
-                      { x: 50, y: 10 },  // top-center
-                    ];
-                    const pos = positions[index];
-                    
-                    return (
-                      <div
-                        key={philosopher.name}
-                        className="absolute rounded-full overflow-hidden animate-pulse"
-                        style={{
-                          left: `${pos.x}%`,
-                          top: `${pos.y}%`,
-                          transform: 'translate(-50%, -50%)',
-                          width: index === 0 ? '32px' : '22px',
-                          height: index === 0 ? '32px' : '22px',
-                          animationDelay: `${index * 200}ms`,
-                          animationDuration: '1.5s',
-                        }}
+        {/* Messages area - when empty, center the input like ChatGPT */}
+        {messages.length === 0 ? (
+          <main className="flex-1 flex flex-col items-center justify-center px-4 md:px-6 py-6 min-h-0">
+            <div className="w-full max-w-2xl mx-auto animate-fade-in">
+              <div className="text-center mb-8">
+                <p className="font-body text-muted-foreground text-sm leading-relaxed">
+                  {(() => {
+                    const hour = new Date().getHours();
+                    if (hour >= 5 && hour < 12) return "What weighs on your mind this morning?";
+                    if (hour >= 12 && hour < 17) return "What weighs on your mind this afternoon?";
+                    if (hour >= 17 && hour < 21) return "What weighs on your mind this evening?";
+                    return "What weighs on your mind tonight?";
+                  })()}
+                </p>
+                <p className="font-body text-muted-foreground/50 text-xs mt-4">
+                  speak freely, without judgment
+                </p>
+              </div>
+              
+              {/* Centered input when empty */}
+              <div className="bg-muted/30 rounded-2xl p-4">
+                {hasReachedReplyLimit ? (
+                  <div className="bg-muted/50 border border-border rounded-xl p-4 text-center">
+                    <p className="text-sm text-muted-foreground mb-3">
+                      You've reached the message limit for this conversation
+                    </p>
+                    <Button onClick={handleWaitlistTrigger} className="px-6">
+                      Join Waitlist
+                    </Button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit}>
+                    <div className="relative flex items-center bg-card/80 border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all shadow-sm">
+                      <textarea
+                        ref={inputRef}
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="what's on your heart..."
+                        rows={1}
+                        className="flex-1 bg-transparent px-4 py-4 font-body text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none"
+                        style={{ minHeight: "52px", maxHeight: "120px" }}
+                        disabled={isInputDisabled}
+                      />
+                      <button
+                        type="submit"
+                        disabled={!input.trim() || isInputDisabled}
+                        className="m-2 p-3 bg-primary/20 rounded-lg text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex-shrink-0"
                       >
-                        <img 
-                          src={philosopher.avatar} 
-                          alt={philosopher.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
+                        <Send className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             </div>
-          )}
-
-          <div ref={messagesEndRef} />
-        </div>
-      </main>
-
-      {/* Input area */}
-      <footer className="relative z-10 border-t border-border/50 px-4 md:px-6 py-4 flex-shrink-0 bg-background">
-        {hasReachedReplyLimit ? (
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-muted/50 border border-border rounded-xl p-4 text-center">
-              <p className="text-sm text-muted-foreground mb-3">
-                You've reached the message limit for this conversation
-              </p>
-              <Button onClick={handleWaitlistTrigger} className="px-6">
-                Join Waitlist
-              </Button>
-            </div>
-          </div>
+          </main>
         ) : (
-          <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
-            <div className="relative flex items-center bg-card/50 border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
-              <textarea
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="what's on your heart..."
-                rows={1}
-                className="flex-1 bg-transparent px-4 py-4 font-body text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none"
-                style={{ minHeight: "52px", maxHeight: "120px" }}
-                disabled={isInputDisabled}
-              />
-              <button
-                type="submit"
-                disabled={!input.trim() || isInputDisabled}
-                className="m-2 p-3 bg-primary/20 rounded-lg text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex-shrink-0"
-              >
-                <Send className="w-4 h-4" />
-              </button>
-            </div>
-          </form>
+          <>
+            <main className="flex-1 overflow-y-auto px-4 md:px-6 py-6 min-h-0">
+              <div className="max-w-2xl mx-auto space-y-3">
+                {messages.map((message, index) => {
+                  // Get unique poets with their poems
+                  const poetsWithPoems = message.poems?.reduce((acc, poem) => {
+                    if (poem.poet_key && !acc.find(p => p.poet_key === poem.poet_key)) {
+                      acc.push({ 
+                        poet_key: poem.poet_key, 
+                        poet: poem.poet,
+                        text: poem.text || '',
+                        meaning: poem.meaning || ''
+                      });
+                    }
+                    return acc;
+                  }, [] as Array<{ poet_key: string; poet: string; text: string; meaning: string }>) || [];
+
+                  return (
+                    <MessageBubble
+                      key={index}
+                      message={message}
+                      poetsWithPoems={poetsWithPoems}
+                      onRetry={handleRetry}
+                      onLike={() => handleLike(index)}
+                      onCalendarClick={handleWaitlistTrigger}
+                    />
+                  );
+                })}
+
+                {isLoading && (
+                  <div className="flex justify-start animate-fade-in">
+                    <div className="bg-muted/60 px-4 py-3 rounded-2xl rounded-bl-md">
+                      {/* Mini honeycomb thinking animation */}
+                      <div className="relative w-28 h-24">
+                        {thinkingPhilosophers.slice(0, 6).map((philosopher, index) => {
+                          // Mini honeycomb positions
+                          const positions = [
+                            { x: 50, y: 50 },  // center
+                            { x: 20, y: 30 },  // top-left
+                            { x: 80, y: 30 },  // top-right
+                            { x: 20, y: 70 },  // bottom-left
+                            { x: 80, y: 70 },  // bottom-right
+                            { x: 50, y: 10 },  // top-center
+                          ];
+                          const pos = positions[index];
+                          
+                          return (
+                            <div
+                              key={philosopher.name}
+                              className="absolute rounded-full overflow-hidden animate-pulse"
+                              style={{
+                                left: `${pos.x}%`,
+                                top: `${pos.y}%`,
+                                transform: 'translate(-50%, -50%)',
+                                width: index === 0 ? '32px' : '22px',
+                                height: index === 0 ? '32px' : '22px',
+                                animationDelay: `${index * 200}ms`,
+                                animationDuration: '1.5s',
+                              }}
+                            >
+                              <img 
+                                src={philosopher.avatar} 
+                                alt={philosopher.name}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div ref={messagesEndRef} />
+              </div>
+            </main>
+
+            {/* Input area - fixed at bottom when messages exist */}
+            <footer className="relative z-10 px-4 md:px-6 py-4 flex-shrink-0 bg-muted/30">
+              {hasReachedReplyLimit ? (
+                <div className="max-w-2xl mx-auto">
+                  <div className="bg-muted/50 border border-border rounded-xl p-4 text-center">
+                    <p className="text-sm text-muted-foreground mb-3">
+                      You've reached the message limit for this conversation
+                    </p>
+                    <Button onClick={handleWaitlistTrigger} className="px-6">
+                      Join Waitlist
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
+                  <div className="relative flex items-center bg-card/80 border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all shadow-sm">
+                    <textarea
+                      ref={inputRef}
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder="what's on your heart..."
+                      rows={1}
+                      className="flex-1 bg-transparent px-4 py-4 font-body text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none"
+                      style={{ minHeight: "52px", maxHeight: "120px" }}
+                      disabled={isInputDisabled}
+                    />
+                    <button
+                      type="submit"
+                      disabled={!input.trim() || isInputDisabled}
+                      className="m-2 p-3 bg-primary/20 rounded-lg text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex-shrink-0"
+                    >
+                      <Send className="w-4 h-4" />
+                    </button>
+                  </div>
+                </form>
+              )}
+            </footer>
+          </>
         )}
-      </footer>
       </div>
     </div>
   );

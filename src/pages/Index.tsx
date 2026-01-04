@@ -449,14 +449,8 @@ const Index = () => {
               Ancient Wisdom, Modern Lives.
             </p>
             
-            {/* Contact & Copyright */}
-            <div className="flex flex-col items-center gap-3 mt-4 pt-6 border-t border-border w-full">
-              <a 
-                href="mailto:admin@findzo.ai" 
-                className="font-body text-muted-foreground text-sm hover:text-foreground transition-colors"
-              >
-                admin@findzo.ai
-              </a>
+            {/* Copyright */}
+            <div className="mt-4 pt-6 border-t border-border w-full text-center">
               <p className="font-body text-muted-foreground/60 text-xs">
                 © 2025 Tejo. All rights reserved.
               </p>

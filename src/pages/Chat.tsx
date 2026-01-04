@@ -727,7 +727,7 @@ const Chat = () => {
               </div>
               
               {/* Centered input when empty */}
-              <div className="bg-muted/30 rounded-2xl p-4">
+              <div>
                 {hasReachedReplyLimit ? (
                   <div className="bg-muted/50 border border-border rounded-xl p-4 text-center">
                     <p className="text-sm text-muted-foreground mb-3">
@@ -739,7 +739,7 @@ const Chat = () => {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit}>
-                    <div className="relative flex items-center bg-card/80 border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all shadow-sm">
+                    <div className="relative flex items-center bg-muted border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all shadow-md">
                       <textarea
                         ref={inputRef}
                         value={input}
@@ -843,7 +843,7 @@ const Chat = () => {
             </main>
 
             {/* Input area - fixed at bottom when messages exist */}
-            <footer className="relative z-10 px-4 md:px-6 py-4 flex-shrink-0 bg-muted/30">
+            <footer className="relative z-10 px-4 md:px-6 py-4 flex-shrink-0">
               {hasReachedReplyLimit ? (
                 <div className="max-w-2xl mx-auto">
                   <div className="bg-muted/50 border border-border rounded-xl p-4 text-center">
@@ -857,7 +857,7 @@ const Chat = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
-                  <div className="relative flex items-center bg-card/80 border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all shadow-sm">
+                  <div className="relative flex items-center bg-muted border border-primary/30 rounded-xl overflow-hidden focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all shadow-md">
                     <textarea
                       ref={inputRef}
                       value={input}

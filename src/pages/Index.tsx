@@ -187,7 +187,7 @@ const Index = () => {
                 navigate("/chat");
               }}
               onMouseEnter={() => trackChatButtonHover()}
-              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,45%,25%)] text-white hover:bg-[hsl(142,45%,20%)] transition-colors flex items-center gap-2"
+              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,45%,25%)] text-white hover:bg-[hsl(142,45%,20%)] transition-colors flex items-center gap-2 rounded-lg"
             >
               <Send className="w-4 h-4" />
               Chat
@@ -448,7 +448,7 @@ const Index = () => {
             {/* Chat link */}
             <button
               onClick={() => navigate("/chat")}
-              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,45%,25%)] text-white hover:bg-[hsl(142,45%,20%)] transition-colors flex items-center gap-2"
+              className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,45%,25%)] text-white hover:bg-[hsl(142,45%,20%)] transition-colors flex items-center gap-2 rounded-lg"
             >
               <Send className="w-4 h-4" />
               Chat

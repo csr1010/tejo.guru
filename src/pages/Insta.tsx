@@ -26,7 +26,7 @@ interface QuoteCard {
 
 // Ad card type
 interface AdCard {
-  id: "ad-gita" | "ad-vivekananda";
+  id: "ad-gita" | "ad-vivekananda" | "ad-vemana";
   type: "ad";
   philosopher: string;
   avatar: string;
@@ -52,6 +52,14 @@ const ads: AdCard[] = [
     avatar: vivekananda,
     message: "The Swami who electrified the world — now on Tejo AI to awaken the lion within you.",
     tags: ["Self-Doubt", "Fear of Failure", "Finding Purpose", "Low Confidence"],
+  },
+  {
+    id: "ad-vemana",
+    type: "ad",
+    philosopher: "Yogi Vemana",
+    avatar: vemana,
+    message: "Viswadabhirama Vinura Vema — the king who renounced wealth to find truth. Now on Tejo AI to guide your inner journey.",
+    tags: ["Materialism", "Inner Peace", "Life's Purpose", "Spiritual Awakening"],
   },
 ];
 
@@ -155,7 +163,7 @@ const allCards: CardType[] = [
 ];
 
 const Insta = () => {
-  const [downloading, setDownloading] = useState<number | "ad-gita" | "ad-vivekananda" | null>(null);
+  const [downloading, setDownloading] = useState<number | "ad-gita" | "ad-vivekananda" | "ad-vemana" | null>(null);
 
   const downloadAdImage = async (ad: AdCard) => {
     setDownloading(ad.id);

@@ -41,14 +41,14 @@ const ads: AdCard[] = [
     type: "ad",
     philosopher: "Bhagavad Gita",
     avatar: gita,
-    message: "The 5000-year-old conversation between Krishna and Arjuna — now ready to guide you through your battles.",
+    message: "The timeless conversation between Krishna and Arjuna — now on Tejo AI to guide you through your battles.",
   },
   {
     id: "ad-vivekananda",
     type: "ad",
     philosopher: "Swami Vivekananda",
     avatar: vivekananda,
-    message: "The monk who electrified the world — now here to awaken the lion within you.",
+    message: "The monk who electrified the world — now on Tejo AI to awaken the lion within you.",
   },
 ];
 
@@ -297,11 +297,6 @@ const Insta = () => {
       ctx.fillStyle = "#1a1610";
       ctx.font = "bold 24px Georgia, serif";
       ctx.fillText("Chat Now →", size / 2, btnY + 40);
-
-      // Handle/website
-      ctx.fillStyle = "rgba(194, 139, 74, 0.5)";
-      ctx.font = "22px Courier, monospace";
-      ctx.fillText("tejo.ai • @tejoguru", size / 2, size - 50);
 
       // Download
       const link = document.createElement("a");

@@ -2,6 +2,9 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import tejoLogo from "@/assets/tejo-logo.png";
 import { trackChatButtonClick, trackChatButtonHover, trackPageView } from "@/lib/tracking";
+import WaitlistModal from "@/components/WaitlistModal";
+import { MessageCircle, Lock, Calendar, UserCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import vemanaImg from "@/assets/philosophers/vemana.png";
 import kabirImg from "@/assets/philosophers/kabir.png";
 import kalidasaImg from "@/assets/philosophers/kalidasa.png";
@@ -69,6 +72,7 @@ const Index = () => {
   const [visiblePoints, setVisiblePoints] = useState<number[]>([]);
   const [activePhilosopher, setActivePhilosopher] = useState(0);
   const [headerVisible, setHeaderVisible] = useState(true);
+  const [showWaitlistModal, setShowWaitlistModal] = useState(false);
   const lastScrollY = useRef(0);
   const pointRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -312,6 +316,74 @@ const Index = () => {
           </div>
         </div>
       </main>
+
+      {/* Waitlist Modal */}
+      <WaitlistModal 
+        isOpen={showWaitlistModal} 
+        onClose={() => setShowWaitlistModal(false)} 
+      />
+
+      {/* Join Waitlist Section */}
+      <section className="relative z-10 w-full px-4 md:px-6 py-16 md:py-20">
+        <div className="max-w-2xl mx-auto text-center">
+          <h2 className="font-heading text-2xl md:text-3xl text-foreground mb-4">
+            Join the Waitlist
+          </h2>
+          <p className="text-sm md:text-base text-muted-foreground mb-8">
+            Get early access to the full Tejo experience
+          </p>
+
+          {/* Features grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+            {[
+              {
+                icon: MessageCircle,
+                title: "Unlimited Conversations",
+                description: "Chat as much as you need, without limits"
+              },
+              {
+                icon: Lock,
+                title: "Completely Private",
+                description: "Your conversations are encrypted and secure"
+              },
+              {
+                icon: UserCircle,
+                title: "Tailored Life Coach",
+                description: "Personalized guidance based on your journey"
+              },
+              {
+                icon: Calendar,
+                title: "Calendar Integration",
+                description: "Sync with your schedule for mindful reminders"
+              }
+            ].map((feature) => (
+              <div 
+                key={feature.title}
+                className="flex items-start gap-3 p-4 rounded-lg bg-muted/30 text-left"
+              >
+                <div className="p-1.5 bg-primary/10 rounded-md flex-shrink-0">
+                  <feature.icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-foreground">
+                    {feature.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    {feature.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <Button 
+            onClick={() => setShowWaitlistModal(true)}
+            className="px-8"
+          >
+            Join the Waitlist
+          </Button>
+        </div>
+      </section>
 
       {/* Footer */}
       <footer className="relative z-10 w-full bg-[hsl(var(--footer-bg))] text-foreground px-4 md:px-6 py-10 md:py-12">

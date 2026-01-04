@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Send, Plus, X, Menu, RotateCcw, Copy, Heart } from "lucide-react";
+import { Send, Plus, X, Menu, RotateCcw, Copy, Heart, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -59,11 +59,18 @@ interface Poem {
   relevance?: number;
 }
 
+interface Guidance {
+  stage: number;
+  questionsAsked?: string[];
+  actionsProvided?: boolean;
+}
+
 interface Message {
   role: "user" | "assistant";
   content: string;
   timestamp: number;
   poems?: Poem[];
+  guidance?: Guidance;
   liked?: boolean;
 }
 // Format message content with support for bold, quotes/verses, and new lines
@@ -169,9 +176,10 @@ interface MessageBubbleProps {
   poetsWithPoems: PoetWithPoem[];
   onRetry?: (content: string) => void;
   onLike?: () => void;
+  onCalendarClick?: () => void;
 }
 
-const MessageBubble = ({ message, poetsWithPoems, onRetry, onLike }: MessageBubbleProps) => {
+const MessageBubble = ({ message, poetsWithPoems, onRetry, onLike, onCalendarClick }: MessageBubbleProps) => {
   const [selectedPoet, setSelectedPoet] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -296,6 +304,15 @@ const MessageBubble = ({ message, poetsWithPoems, onRetry, onLike }: MessageBubb
               >
                 <Heart className={`w-3 h-3 ${message.liked ? 'fill-red-500 text-red-500' : ''}`} />
               </button>
+              {message.guidance && Object.keys(message.guidance).length > 0 && (
+                <button
+                  onClick={onCalendarClick}
+                  className="p-1 text-muted-foreground/60 hover:text-primary transition-colors"
+                  title="Add to Calendar"
+                >
+                  <Calendar className="w-3 h-3" />
+                </button>
+              )}
             </>
           )}
         </div>
@@ -534,6 +551,7 @@ const Chat = () => {
           content: data.reply,
           timestamp: Date.now(),
           poems: data.poems,
+          guidance: data.guidance,
         };
         
         updateActiveConversation({
@@ -703,6 +721,7 @@ const Chat = () => {
                 poetsWithPoems={poetsWithPoems}
                 onRetry={handleRetry}
                 onLike={() => handleLike(index)}
+                onCalendarClick={handleWaitlistTrigger}
               />
             );
           })}

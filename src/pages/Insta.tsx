@@ -26,11 +26,31 @@ interface QuoteCard {
 
 // Ad card type
 interface AdCard {
-  id: "ad";
+  id: "ad-gita" | "ad-vivekananda";
   type: "ad";
+  philosopher: string;
+  avatar: string;
+  message: string;
 }
 
 type CardType = QuoteCard | AdCard;
+
+const ads: AdCard[] = [
+  {
+    id: "ad-gita",
+    type: "ad",
+    philosopher: "Bhagavad Gita",
+    avatar: gita,
+    message: "For the first time ever — you can interact with the Bhagavad Gita to help you resolve your modern day problems.",
+  },
+  {
+    id: "ad-vivekananda",
+    type: "ad",
+    philosopher: "Swami Vivekananda",
+    avatar: vivekananda,
+    message: "For the first time ever — you can interact with Swami Vivekananda to help you resolve your modern day problems.",
+  },
+];
 
 const quotes: QuoteCard[] = [
   {
@@ -125,63 +145,43 @@ const quotes: QuoteCard[] = [
   },
 ];
 
-// Philosophers for the ad
-const adPhilosophers = [
-  { name: "Vivekananda", avatar: vivekananda },
-  { name: "Buddha", avatar: buddha },
-  { name: "Gita", avatar: gita },
-  { name: "Chanakya", avatar: chanakya },
-  { name: "Kabir", avatar: kabir },
-  { name: "Vemana", avatar: vemana },
-];
-
-// Combined cards with ad as first item
+// Combined cards with ads first
 const allCards: CardType[] = [
-  { id: "ad", type: "ad" },
+  ...ads,
   ...quotes,
 ];
 
 const Insta = () => {
-  const [downloading, setDownloading] = useState<number | "ad" | null>(null);
+  const [downloading, setDownloading] = useState<number | "ad-gita" | "ad-vivekananda" | null>(null);
 
-  const downloadAdImage = async () => {
-    setDownloading("ad");
+  const downloadAdImage = async (ad: AdCard) => {
+    setDownloading(ad.id);
     
     try {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      // Taller format for Instagram (4:5 ratio)
-      const width = 1080;
-      const height = 1350;
-      canvas.width = width;
-      canvas.height = height;
+      // Same size as quote posts (1:1)
+      const size = 1080;
+      canvas.width = size;
+      canvas.height = size;
 
       // Warm, earthy background matching Tejo theme
-      const gradient = ctx.createLinearGradient(0, 0, width, height);
-      gradient.addColorStop(0, "#1a1610"); // dark earthy
-      gradient.addColorStop(0.5, "#2a2218"); // warm brown
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, "#1a1610");
+      gradient.addColorStop(0.5, "#2a2218");
       gradient.addColorStop(1, "#1a1610");
       ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, width, height);
+      ctx.fillRect(0, 0, size, size);
 
       // Add warm glow effect in center
-      const radialGlow = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, height / 2);
-      radialGlow.addColorStop(0, "rgba(194, 139, 74, 0.12)"); // warm amber
-      radialGlow.addColorStop(0.5, "rgba(194, 139, 74, 0.05)");
+      const radialGlow = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      radialGlow.addColorStop(0, "rgba(194, 139, 74, 0.15)");
+      radialGlow.addColorStop(0.6, "rgba(194, 139, 74, 0.05)");
       radialGlow.addColorStop(1, "transparent");
       ctx.fillStyle = radialGlow;
-      ctx.fillRect(0, 0, width, height);
-
-      // Decorative subtle circles
-      ctx.strokeStyle = "rgba(194, 139, 74, 0.08)";
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 4; i++) {
-        ctx.beginPath();
-        ctx.arc(width / 2, height / 2, 250 + i * 100, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+      ctx.fillRect(0, 0, size, size);
 
       // Load logo
       const logo = new Image();
@@ -192,148 +192,126 @@ const Insta = () => {
         logo.src = tejoLogo;
       });
 
-      // Draw logo at top
-      const logoSize = 120;
-      ctx.drawImage(logo, width / 2 - logoSize / 2, 60, logoSize, logoSize);
-
-      // Load philosopher avatars
-      const avatarImages: HTMLImageElement[] = [];
-      for (const phil of adPhilosophers) {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        await new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = reject;
-          img.src = phil.avatar;
-        });
-        avatarImages.push(img);
-      }
-
-      // Draw philosopher avatars in arc arrangement
-      const avatarSize = 90;
-      const arcCenterY = 320;
-      const positions = [
-        { x: width / 2 - 220, y: arcCenterY + 30 },
-        { x: width / 2 - 110, y: arcCenterY - 5 },
-        { x: width / 2, y: arcCenterY - 20 },
-        { x: width / 2 + 110, y: arcCenterY - 5 },
-        { x: width / 2 + 220, y: arcCenterY + 30 },
-        { x: width / 2, y: arcCenterY + 80 },
-      ];
-
-      avatarImages.forEach((img, i) => {
-        const pos = positions[i];
-        ctx.save();
-        
-        // Warm glow behind avatar
-        const avatarGlow = ctx.createRadialGradient(pos.x, pos.y, avatarSize / 2 - 15, pos.x, pos.y, avatarSize / 2 + 15);
-        avatarGlow.addColorStop(0, "rgba(194, 139, 74, 0.25)");
-        avatarGlow.addColorStop(1, "transparent");
-        ctx.fillStyle = avatarGlow;
-        ctx.fillRect(pos.x - avatarSize, pos.y - avatarSize, avatarSize * 2, avatarSize * 2);
-        
-        // Circular clip
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, avatarSize / 2, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(img, pos.x - avatarSize / 2, pos.y - avatarSize / 2, avatarSize, avatarSize);
-        ctx.restore();
-
-        // Border
-        ctx.strokeStyle = "rgba(194, 139, 74, 0.5)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, avatarSize / 2, 0, Math.PI * 2);
-        ctx.stroke();
+      // Load avatar
+      const avatar = new Image();
+      avatar.crossOrigin = "anonymous";
+      await new Promise((resolve, reject) => {
+        avatar.onload = resolve;
+        avatar.onerror = reject;
+        avatar.src = ad.avatar;
       });
 
-      // Main tagline - using serif for Spectral feel
-      ctx.fillStyle = "rgba(232, 211, 185, 1)"; // cream color
-      ctx.font = "italic 300 52px Georgia, Spectral, serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Ancient Wisdom", width / 2, 500);
-      ctx.fillText("for Modern Hearts", width / 2, 565);
+      // Draw logo + avatar at top (side by side)
+      const logoSize = 100;
+      const avatarSize = 100;
+      const gap = 30;
+      const totalWidth = logoSize + gap + avatarSize;
+      const startX = (size - totalWidth) / 2;
+      const topY = 100;
 
-      // Decorative divider
-      ctx.strokeStyle = "rgba(194, 139, 74, 0.5)";
-      ctx.lineWidth = 1;
+      // Draw logo
+      ctx.drawImage(logo, startX, topY, logoSize, logoSize);
+
+      // Draw avatar with circular clip
+      ctx.save();
+      const avatarCenterX = startX + logoSize + gap + avatarSize / 2;
+      const avatarCenterY = topY + avatarSize / 2;
       ctx.beginPath();
-      ctx.moveTo(width / 2 - 100, 610);
-      ctx.lineTo(width / 2 + 100, 610);
+      ctx.arc(avatarCenterX, avatarCenterY, avatarSize / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(avatar, startX + logoSize + gap, topY, avatarSize, avatarSize);
+      ctx.restore();
+
+      // Avatar border
+      ctx.strokeStyle = "rgba(194, 139, 74, 0.6)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(avatarCenterX, avatarCenterY, avatarSize / 2, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Description - more content for Indian audience
-      ctx.fillStyle = "rgba(232, 211, 185, 0.85)";
-      ctx.font = "26px Courier, Cutive Mono, monospace";
+      // Philosopher name
+      ctx.fillStyle = "rgba(232, 211, 185, 0.8)";
+      ctx.font = "28px Georgia, Spectral, serif";
+      ctx.textAlign = "center";
+      ctx.fillText(ad.philosopher, size / 2, topY + avatarSize + 50);
+
+      // Decorative divider
+      ctx.strokeStyle = "rgba(194, 139, 74, 0.4)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(size / 2 - 80, topY + avatarSize + 80);
+      ctx.lineTo(size / 2 + 80, topY + avatarSize + 80);
+      ctx.stroke();
+
+      // Main message
+      ctx.fillStyle = "rgba(232, 211, 185, 1)";
+      ctx.font = "italic 40px Georgia, Spectral, serif";
+      ctx.textAlign = "center";
       
-      const descLines = [
-        "Feeling lost? Stressed? Overwhelmed?",
-        "",
-        "Chat with the wisdom of ages —",
-        "Vivekananda, Buddha, Chanakya,",
-        "Kabir, Vemana, and the Bhagavad Gita.",
-        "",
-        "They understood your struggles",
-        "centuries before you were born.",
-      ];
+      // Word wrap the message
+      const words = ad.message.split(" ");
+      let line = "";
+      const lines: string[] = [];
+      const maxWidth = size - 140;
       
-      let descY = 680;
-      for (const line of descLines) {
-        ctx.fillText(line, width / 2, descY);
-        descY += 40;
+      for (const word of words) {
+        const testLine = line + word + " ";
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && line !== "") {
+          lines.push(line.trim());
+          line = word + " ";
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+
+      let messageY = 380;
+      for (const l of lines) {
+        ctx.fillText(l, size / 2, messageY);
+        messageY += 55;
       }
 
-      // Features section
+      // Tagline
       ctx.fillStyle = "rgba(194, 139, 74, 0.9)";
-      ctx.font = "bold 24px Georgia, serif";
-      
-      const features = [
-        "✦ Guidance for career, relationships & life",
-        "✦ Timeless philosophy, modern answers",
-        "✦ Free. Private. Always available.",
-      ];
-      
-      let featY = 1040;
-      for (const feat of features) {
-        ctx.fillText(feat, width / 2, featY);
-        featY += 38;
-      }
+      ctx.font = "italic 32px Georgia, Spectral, serif";
+      ctx.fillText("Bridging ancient wisdom for modern hearts", size / 2, 700);
 
       // CTA Button
-      const btnWidth = 380;
-      const btnHeight = 65;
-      const btnX = width / 2 - btnWidth / 2;
-      const btnY = 1180;
+      const btnWidth = 340;
+      const btnHeight = 60;
+      const btnX = size / 2 - btnWidth / 2;
+      const btnY = 800;
       
       const btnGradient = ctx.createLinearGradient(btnX, btnY, btnX + btnWidth, btnY + btnHeight);
-      btnGradient.addColorStop(0, "#c28b4a"); // warm amber
+      btnGradient.addColorStop(0, "#c28b4a");
       btnGradient.addColorStop(1, "#a67339");
       
       ctx.fillStyle = btnGradient;
       ctx.beginPath();
-      ctx.roundRect(btnX, btnY, btnWidth, btnHeight, 32);
+      ctx.roundRect(btnX, btnY, btnWidth, btnHeight, 30);
       ctx.fill();
 
       // CTA text
       ctx.fillStyle = "#1a1610";
-      ctx.font = "bold 26px Georgia, serif";
-      ctx.fillText("Chat with AI Guru →", width / 2, btnY + 42);
+      ctx.font = "bold 24px Georgia, serif";
+      ctx.fillText("Chat Now →", size / 2, btnY + 40);
 
       // Handle/website
-      ctx.fillStyle = "rgba(194, 139, 74, 0.6)";
-      ctx.font = "20px Courier, monospace";
-      ctx.fillText("tejo.ai  •  @tejoguru", width / 2, height - 35);
+      ctx.fillStyle = "rgba(194, 139, 74, 0.5)";
+      ctx.font = "22px Courier, monospace";
+      ctx.fillText("tejo.ai • @tejoguru", size / 2, size - 50);
 
       // Download
       const link = document.createElement("a");
-      link.download = "tejo-ad-instagram.png";
+      link.download = `tejo-ad-${ad.id}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
 
       toast({
         title: "Downloaded!",
-        description: "Tejo ad image saved (1080×1350).",
+        description: `${ad.philosopher} ad image saved (1080×1080).`,
       });
     } catch (error) {
       console.error("Error downloading ad image:", error);
@@ -540,61 +518,46 @@ const Insta = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {allCards.map((card) => {
             if (card.type === "ad") {
-              // Ad card - taller format (4:5 ratio)
+              const adCard = card as AdCard;
+              // Ad card - same 1:1 ratio as quote posts
               return (
                 <div
-                  key="ad"
-                  className="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 ring-2 ring-primary/30 sm:row-span-2"
+                  key={adCard.id}
+                  className="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 ring-2 ring-primary/30"
                 >
-                  <div className="aspect-[4/5] relative bg-gradient-to-br from-[#1a1610] via-[#2a2218] to-[#1a1610]">
+                  <div className="aspect-square relative bg-gradient-to-br from-[#1a1610] via-[#2a2218] to-[#1a1610]">
                     {/* Warm glow effect */}
                     <div className="absolute inset-0 bg-gradient-radial from-amber-600/10 via-amber-800/5 to-transparent" />
                     
                     {/* Content */}
-                    <div className="absolute inset-0 flex flex-col items-center p-5 text-foreground">
-                      {/* Logo */}
-                      <img src={tejoLogo} alt="Tejo" className="w-16 h-16 mb-4" />
-                      
-                      {/* Philosopher avatars arc */}
-                      <div className="flex -space-x-2 mb-4">
-                        {adPhilosophers.map((phil, i) => (
-                          <div
-                            key={phil.name}
-                            className="w-9 h-9 rounded-full overflow-hidden border-2 border-primary/40 bg-black/20"
-                            style={{ zIndex: 6 - i }}
-                          >
-                            <img src={phil.avatar} alt={phil.name} className="w-full h-full object-cover" />
-                          </div>
-                        ))}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-foreground">
+                      {/* Logo + Avatar side by side */}
+                      <div className="flex items-center gap-3 mb-3">
+                        <img src={tejoLogo} alt="Tejo" className="w-14 h-14" />
+                        <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-primary/50">
+                          <img src={adCard.avatar} alt={adCard.philosopher} className="w-full h-full object-cover" />
+                        </div>
                       </div>
                       
-                      {/* Tagline */}
-                      <p className="text-xl italic font-heading text-center mb-0.5 text-[hsl(40,35%,92%)]">Ancient Wisdom</p>
-                      <p className="text-xl italic font-heading text-center mb-3 text-[hsl(40,35%,92%)]">for Modern Hearts</p>
+                      {/* Philosopher name */}
+                      <p className="text-sm text-[hsl(40,35%,92%)]/80 mb-2">{adCard.philosopher}</p>
                       
                       {/* Divider */}
-                      <div className="w-16 h-0.5 bg-primary/40 mb-4" />
+                      <div className="w-12 h-0.5 bg-primary/40 mb-4" />
                       
-                      {/* Description */}
-                      <div className="text-xs font-mono text-[hsl(40,35%,92%)]/80 text-center space-y-1.5 mb-4">
-                        <p>Feeling lost? Stressed? Overwhelmed?</p>
-                        <p className="mt-2">Chat with the wisdom of ages —</p>
-                        <p>Vivekananda, Buddha, Chanakya,</p>
-                        <p>Kabir, Vemana, and the Bhagavad Gita.</p>
-                        <p className="mt-2">They understood your struggles</p>
-                        <p>centuries before you were born.</p>
-                      </div>
+                      {/* Main message */}
+                      <p className="text-lg italic font-heading text-center mb-4 text-[hsl(40,35%,92%)] leading-relaxed max-w-xs">
+                        {adCard.message}
+                      </p>
                       
-                      {/* Features */}
-                      <div className="text-xs text-primary/90 space-y-1 mb-4 text-center">
-                        <p>✦ Guidance for career, relationships & life</p>
-                        <p>✦ Timeless philosophy, modern answers</p>
-                        <p>✦ Free. Private. Always available.</p>
-                      </div>
+                      {/* Tagline */}
+                      <p className="text-sm text-primary/80 italic mb-5">
+                        Bridging ancient wisdom for modern hearts
+                      </p>
                       
                       {/* CTA Button */}
                       <div className="bg-primary text-primary-foreground px-5 py-2 rounded-full text-sm font-semibold">
-                        Chat with AI Guru →
+                        Chat Now →
                       </div>
                       
                       {/* Handle */}
@@ -604,12 +567,12 @@ const Insta = () => {
                     {/* Download overlay */}
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                       <Button
-                        onClick={downloadAdImage}
-                        disabled={downloading === "ad"}
+                        onClick={() => downloadAdImage(adCard)}
+                        disabled={downloading === adCard.id}
                         className="bg-white text-black hover:bg-white/90"
                       >
                         <Download className="w-4 h-4 mr-2" />
-                        {downloading === "ad" ? "Generating..." : "Download Ad (1080×1350)"}
+                        {downloading === adCard.id ? "Generating..." : "Download Ad"}
                       </Button>
                     </div>
                   </div>

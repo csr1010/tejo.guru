@@ -301,28 +301,23 @@ const Insta = () => {
       ctx.fillText("for Modern Hearts", width / 2, topPanelY + 195);
 
       // MIDDLE GLASS PANEL - Description
-      const midPanelW = 800;
-      const midPanelH = 340;
+      const midPanelW = 750;
+      const midPanelH = 280;
       const midPanelX = width / 2 - midPanelW / 2;
-      const midPanelY = 480;
+      const midPanelY = 520;
       
       drawGlassPanel(midPanelX, midPanelY, midPanelW, midPanelH, 30);
       
-      ctx.fillStyle = "rgba(194, 139, 74, 1)";
-      ctx.font = "bold 30px Georgia, Spectral, serif";
-      ctx.fillText("With Tejo, you can talk to", width / 2, midPanelY + 50);
-      ctx.fillText("Swami Vivekananda & Chanakya", width / 2, midPanelY + 90);
-      
       ctx.fillStyle = "rgba(232, 211, 185, 0.95)";
-      ctx.font = "26px Courier, Cutive Mono, monospace";
-      ctx.fillText("and get solutions for any", width / 2, midPanelY + 140);
-      ctx.fillText("situation in your life.", width / 2, midPanelY + 175);
+      ctx.font = "28px Courier, Cutive Mono, monospace";
+      ctx.fillText("Feeling lost? Stressed? Overwhelmed?", width / 2, midPanelY + 55);
       
-      ctx.fillStyle = "rgba(194, 139, 74, 0.9)";
-      ctx.font = "italic 24px Georgia, serif";
-      ctx.fillText("Until now, you studied the Gita.", width / 2, midPanelY + 230);
-      ctx.fillText("Now, learn to use it practically", width / 2, midPanelY + 265);
-      ctx.fillText("with AI consultation.", width / 2, midPanelY + 300);
+      ctx.fillStyle = "rgba(232, 211, 185, 0.8)";
+      ctx.font = "24px Courier, Cutive Mono, monospace";
+      ctx.fillText("Chat with the wisdom of ages —", width / 2, midPanelY + 110);
+      ctx.fillText("Vivekananda, Buddha, Chanakya,", width / 2, midPanelY + 150);
+      ctx.fillText("Kabir, Vemana, and the Bhagavad Gita.", width / 2, midPanelY + 190);
+      ctx.fillText("They understood your struggles", width / 2, midPanelY + 240);
 
       // BOTTOM GLASS PANEL - Features & CTA
       const botPanelW = 700;
@@ -637,18 +632,13 @@ const Insta = () => {
                       
                       {/* Middle glass panel - Description */}
                       <div className="backdrop-blur-md bg-black/40 rounded-2xl px-4 py-3 border border-white/10 max-w-[90%]">
-                        <p className="text-[10px] font-heading font-bold text-primary text-center mb-1">
-                          With Tejo, you can talk to<br />
-                          Swami Vivekananda & Chanakya
+                        <p className="text-[10px] font-mono text-[hsl(40,35%,92%)]/90 text-center mb-2">
+                          Feeling lost? Stressed? Overwhelmed?
                         </p>
-                        <p className="text-[9px] font-mono text-[hsl(40,35%,92%)]/90 text-center mb-2">
-                          and get solutions for any<br />
-                          situation in your life.
-                        </p>
-                        <p className="text-[8px] italic font-heading text-primary/80 text-center">
-                          Until now, you studied the Gita.<br />
-                          Now, learn to use it practically<br />
-                          with AI consultation.
+                        <p className="text-[9px] font-mono text-[hsl(40,35%,92%)]/70 text-center">
+                          Chat with the wisdom of ages —<br />
+                          Vivekananda, Buddha, Chanakya,<br />
+                          Kabir, Vemana & Bhagavad Gita.
                         </p>
                       </div>
                       

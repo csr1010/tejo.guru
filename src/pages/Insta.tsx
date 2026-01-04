@@ -43,7 +43,7 @@ const ads: AdCard[] = [
     philosopher: "Bhagavad Gita",
     avatar: gita,
     message: "The timeless conversation between Krishna and Arjuna — now on Tejo AI to guide you through your battles.",
-    tags: ["Burnout", "Work Pressure", "Life Decisions", "Anxiety", "Career Confusion", "Overthinking", "Lack of Motivation"],
+    tags: ["Burnout", "Work Pressure", "Anxiety", "Life Decisions"],
   },
   {
     id: "ad-vivekananda",
@@ -51,7 +51,7 @@ const ads: AdCard[] = [
     philosopher: "Swami Vivekananda",
     avatar: vivekananda,
     message: "The Swami who electrified the world — now on Tejo AI to awaken the lion within you.",
-    tags: ["Self-Doubt", "Fear of Failure", "Finding Purpose", "Low Confidence", "Procrastination", "Feeling Lost", "Imposter Syndrome"],
+    tags: ["Self-Doubt", "Fear of Failure", "Finding Purpose", "Low Confidence"],
   },
 ];
 

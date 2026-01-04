@@ -125,14 +125,28 @@ const quotes: QuoteCard[] = [
   },
 ];
 
-// Philosophers for the ad
+// Philosophers for the ad with positions (Apple Watch honeycomb style)
 const adPhilosophers = [
-  { name: "Vivekananda", avatar: vivekananda },
-  { name: "Buddha", avatar: buddha },
-  { name: "Gita", avatar: gita },
-  { name: "Chanakya", avatar: chanakya },
-  { name: "Kabir", avatar: kabir },
-  { name: "Vemana", avatar: vemana },
+  { name: "Buddha", avatar: buddha, x: 50, y: 45, size: 1 },
+  { name: "Vivekananda", avatar: vivekananda, x: 75, y: 25, size: 0.8 },
+  { name: "Vemana", avatar: vemana, x: 25, y: 25, size: 0.7 },
+  { name: "Gita", avatar: gita, x: 80, y: 65, size: 0.6 },
+  { name: "Chanakya", avatar: chanakya, x: 20, y: 65, size: 0.65 },
+  { name: "Kabir", avatar: kabir, x: 50, y: 80, size: 0.55 },
+];
+
+// Filler circles for the honeycomb effect
+const adFillerCircles = [
+  { x: 10, y: 15, size: 0.25, color: "rgba(194, 139, 74, 0.3)" },
+  { x: 90, y: 20, size: 0.2, color: "rgba(180, 120, 60, 0.25)" },
+  { x: 5, y: 50, size: 0.18, color: "rgba(200, 150, 90, 0.2)" },
+  { x: 95, y: 45, size: 0.22, color: "rgba(170, 110, 50, 0.25)" },
+  { x: 35, y: 15, size: 0.15, color: "rgba(190, 130, 70, 0.2)" },
+  { x: 65, y: 15, size: 0.12, color: "rgba(185, 125, 65, 0.25)" },
+  { x: 8, y: 80, size: 0.16, color: "rgba(195, 135, 75, 0.2)" },
+  { x: 92, y: 85, size: 0.14, color: "rgba(175, 115, 55, 0.25)" },
+  { x: 38, y: 60, size: 0.12, color: "rgba(188, 128, 68, 0.2)" },
+  { x: 62, y: 55, size: 0.1, color: "rgba(182, 122, 62, 0.2)" },
 ];
 
 // Combined cards with ad as first item
@@ -193,8 +207,8 @@ const Insta = () => {
       });
 
       // Draw logo at top
-      const logoSize = 120;
-      ctx.drawImage(logo, width / 2 - logoSize / 2, 60, logoSize, logoSize);
+      const logoSize = 100;
+      ctx.drawImage(logo, width / 2 - logoSize / 2, 50, logoSize, logoSize);
 
       // Load philosopher avatars
       const avatarImages: HTMLImageElement[] = [];
@@ -209,42 +223,55 @@ const Insta = () => {
         avatarImages.push(img);
       }
 
-      // Draw philosopher avatars in arc arrangement
-      const avatarSize = 90;
-      const arcCenterY = 320;
-      const positions = [
-        { x: width / 2 - 220, y: arcCenterY + 30 },
-        { x: width / 2 - 110, y: arcCenterY - 5 },
-        { x: width / 2, y: arcCenterY - 20 },
-        { x: width / 2 + 110, y: arcCenterY - 5 },
-        { x: width / 2 + 220, y: arcCenterY + 30 },
-        { x: width / 2, y: arcCenterY + 80 },
-      ];
+      // Honeycomb section bounds
+      const honeycombTop = 180;
+      const honeycombHeight = 280;
+      const honeycombWidth = width * 0.85;
+      const honeycombLeft = (width - honeycombWidth) / 2;
 
+      // Draw filler circles first (behind avatars)
+      for (const filler of adFillerCircles) {
+        const fx = honeycombLeft + (filler.x / 100) * honeycombWidth;
+        const fy = honeycombTop + (filler.y / 100) * honeycombHeight;
+        const fSize = filler.size * 60;
+        
+        ctx.beginPath();
+        ctx.arc(fx, fy, fSize, 0, Math.PI * 2);
+        ctx.fillStyle = filler.color;
+        ctx.fill();
+      }
+
+      // Draw philosopher avatars in honeycomb arrangement
+      const baseAvatarSize = 80;
+      
       avatarImages.forEach((img, i) => {
-        const pos = positions[i];
+        const phil = adPhilosophers[i];
+        const px = honeycombLeft + (phil.x / 100) * honeycombWidth;
+        const py = honeycombTop + (phil.y / 100) * honeycombHeight;
+        const avatarSize = baseAvatarSize * phil.size;
+        
         ctx.save();
         
         // Warm glow behind avatar
-        const avatarGlow = ctx.createRadialGradient(pos.x, pos.y, avatarSize / 2 - 15, pos.x, pos.y, avatarSize / 2 + 15);
-        avatarGlow.addColorStop(0, "rgba(194, 139, 74, 0.25)");
+        const avatarGlow = ctx.createRadialGradient(px, py, avatarSize / 2 - 10, px, py, avatarSize / 2 + 20);
+        avatarGlow.addColorStop(0, "rgba(194, 139, 74, 0.35)");
         avatarGlow.addColorStop(1, "transparent");
         ctx.fillStyle = avatarGlow;
-        ctx.fillRect(pos.x - avatarSize, pos.y - avatarSize, avatarSize * 2, avatarSize * 2);
+        ctx.fillRect(px - avatarSize, py - avatarSize, avatarSize * 2, avatarSize * 2);
         
         // Circular clip
         ctx.beginPath();
-        ctx.arc(pos.x, pos.y, avatarSize / 2, 0, Math.PI * 2);
+        ctx.arc(px, py, avatarSize / 2, 0, Math.PI * 2);
         ctx.closePath();
         ctx.clip();
-        ctx.drawImage(img, pos.x - avatarSize / 2, pos.y - avatarSize / 2, avatarSize, avatarSize);
+        ctx.drawImage(img, px - avatarSize / 2, py - avatarSize / 2, avatarSize, avatarSize);
         ctx.restore();
 
-        // Border
-        ctx.strokeStyle = "rgba(194, 139, 74, 0.5)";
+        // Border with opacity based on size
+        ctx.strokeStyle = `rgba(194, 139, 74, ${0.3 + phil.size * 0.4})`;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(pos.x, pos.y, avatarSize / 2, 0, Math.PI * 2);
+        ctx.arc(px, py, avatarSize / 2, 0, Math.PI * 2);
         ctx.stroke();
       });
 
@@ -551,17 +578,42 @@ const Insta = () => {
                     <div className="absolute inset-0 bg-gradient-radial from-amber-600/10 via-amber-800/5 to-transparent" />
                     
                     {/* Content */}
-                    <div className="absolute inset-0 flex flex-col items-center p-5 text-foreground">
+                    <div className="absolute inset-0 flex flex-col items-center p-4 text-foreground">
                       {/* Logo */}
-                      <img src={tejoLogo} alt="Tejo" className="w-16 h-16 mb-4" />
+                      <img src={tejoLogo} alt="Tejo" className="w-12 h-12 mb-2" />
                       
-                      {/* Philosopher avatars arc */}
-                      <div className="flex -space-x-2 mb-4">
-                        {adPhilosophers.map((phil, i) => (
+                      {/* Honeycomb philosopher avatars - Apple Watch style */}
+                      <div className="relative w-full h-28 mb-2">
+                        {/* Filler circles */}
+                        {adFillerCircles.map((filler, i) => (
+                          <div
+                            key={`filler-${i}`}
+                            className="absolute rounded-full"
+                            style={{
+                              left: `${filler.x}%`,
+                              top: `${filler.y}%`,
+                              width: `${filler.size * 50}px`,
+                              height: `${filler.size * 50}px`,
+                              transform: 'translate(-50%, -50%)',
+                              backgroundColor: filler.color,
+                            }}
+                          />
+                        ))}
+                        
+                        {/* Philosopher avatars */}
+                        {adPhilosophers.map((phil) => (
                           <div
                             key={phil.name}
-                            className="w-9 h-9 rounded-full overflow-hidden border-2 border-primary/40 bg-black/20"
-                            style={{ zIndex: 6 - i }}
+                            className="absolute rounded-full overflow-hidden border-2 border-primary/40"
+                            style={{
+                              left: `${phil.x}%`,
+                              top: `${phil.y}%`,
+                              width: `${phil.size * 40}px`,
+                              height: `${phil.size * 40}px`,
+                              transform: 'translate(-50%, -50%)',
+                              opacity: 0.5 + phil.size * 0.5,
+                              zIndex: Math.round(phil.size * 10),
+                            }}
                           >
                             <img src={phil.avatar} alt={phil.name} className="w-full h-full object-cover" />
                           </div>

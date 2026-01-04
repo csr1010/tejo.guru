@@ -198,111 +198,119 @@ const Index = () => {
       {/* Spacer for fixed header */}
       <div className="h-24 md:h-28" />
 
-      {/* Main content */}
-      <main className="relative z-10 flex-1 flex flex-col items-center px-4 md:px-6 py-8 md:py-12">
-        <div className="max-w-2xl mx-auto text-center">
-          {/* Main heading */}
-          <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight animate-fade-in">
-            Ancient wisdom for
-            <span className="block mt-2 text-primary/90">modern hearts</span>
-          </h1>
-
-          {/* Subtle divider */}
-          <div className="my-8 md:my-10 flex items-center justify-center gap-4 animate-fade-in-delay">
-            <span className="w-12 h-px bg-border" />
-            <span className="text-muted-foreground text-sm">~</span>
-            <span className="w-12 h-px bg-border" />
-          </div>
-
-          {/* Description */}
-          <p className="font-body text-muted-foreground text-sm md:text-base leading-relaxed max-w-md mx-auto animate-fade-in-delay">
-            Your AI companion that applies timeless wisdom<br />
-            from ancient philosophers to guide you through<br />
-            the challenges of modern life.
-          </p>
-
-          {/* Flip text animation for use cases */}
-          <div className="mt-8 flex justify-center animate-fade-in-delay-2">
-            <FlipText />
-          </div>
-        </div>
-
-        {/* Philosophers honeycomb section - Apple Watch style */}
-        <div className="w-full mt-12 md:mt-16 flex justify-center">
-          <div className="relative w-[340px] h-[280px] md:w-[480px] md:h-[340px]">
-            {/* Filler circles - small pleasant colored circles */}
-            {fillerCircles.map((filler, index) => (
-              <div
-                key={`filler-${index}`}
-                className="absolute rounded-full"
-                style={{
-                  left: `${filler.x}%`,
-                  top: `${filler.y}%`,
-                  width: `${filler.size * 48}px`,
-                  height: `${filler.size * 48}px`,
-                  transform: 'translate(-50%, -50%)',
-                  backgroundColor: filler.color,
-                }}
-              />
-            ))}
+      {/* Hero section with honeycomb background */}
+      <section className="relative z-10 w-full min-h-[70vh] md:min-h-[80vh] flex items-center justify-center px-4 md:px-6 py-8 md:py-12 overflow-hidden">
+        {/* Honeycomb background - full width */}
+        <div className="absolute inset-0 pointer-events-none">
+          {/* Filler circles - small pleasant colored circles */}
+          {fillerCircles.map((filler, index) => (
+            <div
+              key={`filler-${index}`}
+              className="absolute rounded-full"
+              style={{
+                left: `${filler.x}%`,
+                top: `${filler.y}%`,
+                width: `${filler.size * 64}px`,
+                height: `${filler.size * 64}px`,
+                transform: 'translate(-50%, -50%)',
+                backgroundColor: filler.color,
+              }}
+            />
+          ))}
+          
+          {/* Main philosopher circles */}
+          {philosophers.map((philosopher, index) => {
+            const isActive = index === activePhilosopher;
             
-            {/* Main philosopher circles */}
-            {philosophers.map((philosopher, index) => {
-              const isActive = index === activePhilosopher;
-              
-              // Asymmetric honeycomb positions with varied sizes
-              const positions = [
-                { x: 48, y: 42, size: 1 },      // Buddha - center-ish
-                { x: 72, y: 28, size: 0.85 },   // Vivekananda
-                { x: 25, y: 22, size: 0.7 },    // Vemana
-                { x: 82, y: 55, size: 0.6 },    // Kabir
-                { x: 15, y: 48, size: 0.65 },   // Kalidasa
-                { x: 58, y: 72, size: 0.55 },   // Varahamihira
-                { x: 28, y: 75, size: 0.5 },    // Chanakya
-                { x: 85, y: 78, size: 0.45 },   // Gita
-                { x: 42, y: 12, size: 0.48 },   // Nannaya
-                { x: 12, y: 88, size: 0.42 },   // Tikkana
-              ];
-              
-              const pos = positions[index];
-              const baseSize = pos.size;
-              
-              return (
-                <div
-                  key={philosopher.name}
-                  className="absolute flex flex-col items-center will-change-transform"
-                  style={{
-                    left: `${pos.x}%`,
-                    top: `${pos.y}%`,
-                    transform: `translate(-50%, -50%) scale(${isActive ? 1.35 : baseSize})`,
-                    opacity: isActive ? 1 : 0.35 + (baseSize * 0.35),
-                    zIndex: isActive ? 10 : Math.round(baseSize * 5),
-                    transition: 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease-out',
-                  }}
+            // Spread positions across full width
+            const positions = [
+              { x: 50, y: 50, size: 1 },      // Buddha - center
+              { x: 78, y: 25, size: 0.85 },   // Vivekananda
+              { x: 18, y: 20, size: 0.7 },    // Vemana
+              { x: 88, y: 55, size: 0.6 },    // Kabir
+              { x: 8, y: 45, size: 0.65 },    // Kalidasa
+              { x: 65, y: 75, size: 0.55 },   // Varahamihira
+              { x: 25, y: 78, size: 0.5 },    // Chanakya
+              { x: 92, y: 80, size: 0.45 },   // Gita
+              { x: 40, y: 15, size: 0.48 },   // Nannaya
+              { x: 5, y: 85, size: 0.42 },    // Tikkana
+            ];
+            
+            const pos = positions[index];
+            const baseSize = pos.size;
+            
+            return (
+              <div
+                key={philosopher.name}
+                className="absolute flex flex-col items-center will-change-transform"
+                style={{
+                  left: `${pos.x}%`,
+                  top: `${pos.y}%`,
+                  transform: `translate(-50%, -50%) scale(${isActive ? 1.35 : baseSize})`,
+                  opacity: isActive ? 1 : 0.25 + (baseSize * 0.25),
+                  zIndex: isActive ? 10 : Math.round(baseSize * 5),
+                  transition: 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease-out',
+                }}
+              >
+                <div 
+                  className={`w-12 h-12 md:w-16 md:h-16 rounded-full overflow-hidden transition-shadow duration-500 ${
+                    isActive ? 'shadow-xl shadow-primary/40 ring-2 ring-primary/60' : ''
+                  }`}
                 >
-                  <div 
-                    className={`w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden transition-shadow duration-500 ${
-                      isActive ? 'shadow-xl shadow-primary/40 ring-2 ring-primary/60' : ''
-                    }`}
-                  >
-                    <img 
-                      src={philosopher.avatar} 
-                      alt={philosopher.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <span 
-                    className={`font-body text-[10px] md:text-xs mt-1 whitespace-nowrap transition-opacity duration-500 ${
-                      isActive ? 'opacity-100 text-foreground' : 'opacity-0'
-                    }`}
-                  >
-                    {philosopher.name}
-                  </span>
+                  <img 
+                    src={philosopher.avatar} 
+                    alt={philosopher.name}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-              );
-            })}
+                <span 
+                  className={`font-body text-[10px] md:text-xs mt-1 whitespace-nowrap transition-opacity duration-500 ${
+                    isActive ? 'opacity-100 text-foreground' : 'opacity-0'
+                  }`}
+                >
+                  {philosopher.name}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Hero content - on top with backdrop blur */}
+        <div className="relative z-20 max-w-2xl mx-auto text-center">
+          {/* Gradient backdrop behind text */}
+          <div className="absolute inset-0 -m-8 md:-m-12 bg-gradient-to-b from-background/90 via-background/80 to-background/90 backdrop-blur-sm rounded-3xl" />
+          
+          <div className="relative z-10 p-4 md:p-8">
+            {/* Main heading */}
+            <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight animate-fade-in">
+              Ancient wisdom for
+              <span className="block mt-2 text-primary/90">modern hearts</span>
+            </h1>
+
+            {/* Subtle divider */}
+            <div className="my-8 md:my-10 flex items-center justify-center gap-4 animate-fade-in-delay">
+              <span className="w-12 h-px bg-border" />
+              <span className="text-muted-foreground text-sm">~</span>
+              <span className="w-12 h-px bg-border" />
+            </div>
+
+            {/* Description */}
+            <p className="font-body text-muted-foreground text-sm md:text-base leading-relaxed max-w-md mx-auto animate-fade-in-delay">
+              Your AI companion that applies timeless wisdom<br />
+              from ancient philosophers to guide you through<br />
+              the challenges of modern life.
+            </p>
+
+            {/* Flip text animation for use cases */}
+            <div className="mt-8 flex justify-center animate-fade-in-delay-2">
+              <FlipText />
+            </div>
           </div>
         </div>
+      </section>
+
+      {/* Main content continues */}
+      <main className="relative z-10 flex-1 flex flex-col items-center px-4 md:px-6 py-8 md:py-12">
 
         {/* Join Waitlist Section */}
         <div className="w-full mt-8 md:mt-16 py-8 md:py-16">

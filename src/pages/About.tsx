@@ -34,7 +34,7 @@ const About = () => {
           </h1>
 
           {/* Content */}
-          <div className="space-y-6 font-heading text-foreground/90 leading-relaxed text-lg md:text-xl">
+          <div className="space-y-6 font-heading font-extralight text-foreground/90 leading-relaxed text-xl md:text-2xl">
             <p>
               From very old times, many great thinkers and saints tried to help people live better lives. They spoke about how to handle fear, anger, confusion, success, failure, and relationships. Even today, we all face the same feelings.
             </p>

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Mail, Sparkles, BookOpen, Brain, Heart } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import tejoLogo from "@/assets/tejo-logo.png";
 
 const About = () => {
@@ -21,7 +21,7 @@ const About = () => {
             <img src={tejoLogo} alt="Tejo" className="w-6 h-6" />
             <span className="font-heading text-lg tracking-wide">Tejo</span>
           </div>
-          <div className="w-16" /> {/* Spacer for alignment */}
+          <div className="w-16" />
         </div>
       </header>
 
@@ -30,63 +30,45 @@ const About = () => {
         <div className="max-w-2xl mx-auto">
           {/* Title */}
           <h1 className="font-heading text-2xl md:text-3xl text-center mb-12">
-            Sacred Teachings From Gurus for Today's World
+            About Us
           </h1>
 
-          {/* Content Sections */}
-          <div className="space-y-8 font-body text-foreground/80 leading-relaxed">
-            {/* Section 1 */}
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-primary" />
-              </div>
-              <p>
-                Many great philosophers have shared their teachings which are time-tested and apply to any generation, as the core fundamental human emotions remain the same.
-              </p>
-            </div>
+          {/* Content */}
+          <div className="space-y-6 font-heading text-foreground/90 leading-relaxed text-base md:text-lg">
+            <p>
+              From very old times, many great thinkers and saints tried to help people live better lives. They spoke about how to handle fear, anger, confusion, success, failure, and relationships. Even today, we all face the same feelings.
+            </p>
 
-            {/* Section 2 */}
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-primary" />
-              </div>
-              <p>
-                We might be in the modern AI era with the most advanced technology around us, but we can still gain insights and value from those sacred teachings that today's generation often ignores.
-              </p>
-            </div>
+            <p>
+              We live in a world full of modern technology, but inside, we are still the same humans. We feel stress, doubt, pressure, love, and hope just like people did long ago. Their teachings were not written just to be read. They were meant to be used in real life.
+            </p>
 
-            {/* Section 3 */}
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Heart className="w-5 h-5 text-primary" />
-              </div>
-              <p>
-                We got curious about many philosophers and yogis who had written verses by dedicating their lives to providing moral values.
-              </p>
-            </div>
+            <h2 className="text-xl md:text-2xl pt-4">Tejo started with our curiosity.</h2>
 
-            {/* Section 4 */}
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Brain className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <p>
-                  But those teachings are ignored because people don't know what they mean and how to apply them in their lives. One can't memorize every teaching and know when to apply them—and with AI, that's now possible.
-                </p>
-              </div>
-            </div>
+            <p>
+              We kept going back to the Bhagavad Gita, Chanakya Niti, the poems of Vemana, the wisdom in Sumati Satakam, and the words of Swami Vivekananda. These teachings felt powerful, but we often didn't know how to apply them when real problems came into our lives.
+            </p>
 
-            {/* How it works */}
-            <div className="mt-12 p-6 bg-muted/30 rounded-lg border border-border">
-              <h2 className="font-heading text-xl mb-4 text-center">How It Works</h2>
-              <p className="text-center">
-                You describe a situation and we provide guidance based on the teachings through our <strong>4-stage questionnaire framework</strong>—from learning about your situation to providing actionable guidance.
-              </p>
-            </div>
+            <p>
+              When you are confused about your career, relationships, or yourself, it is not easy to remember the right verse at the right time.
+            </p>
+
+            <h2 className="text-xl md:text-2xl pt-4">That is where the idea of Tejo came from.</h2>
+
+            <p>
+              We felt that AI can help bring this wisdom closer to daily life. Not to replace your thinking, but to support you. Tejo listens to your problems and guides you using ancient teachings in a simple and practical way.
+            </p>
+
+            <p>
+              Tejo is here to be your quiet companion. To help you feel less alone. To give you clear and useful guidance when life feels difficult.
+            </p>
+
+            <p className="pt-4 text-primary/90">
+              Our hope is that Tejo will help you feel happier, more confident, and more peaceful in your everyday life.
+            </p>
 
             {/* Contact */}
-            <div className="mt-12 text-center">
+            <div className="mt-12 pt-8 border-t border-border text-center">
               <p className="text-muted-foreground mb-3">Have feedback? We'd love to hear from you.</p>
               <a
                 href="mailto:admin@tejo.guru"

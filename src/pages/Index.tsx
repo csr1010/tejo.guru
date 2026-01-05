@@ -214,7 +214,7 @@ const Index = () => {
           <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight animate-fade-in">
             Sacred Teachings
             <span className="block mt-1">From Ancient Gurus</span>
-            <span className="block mt-1 text-primary/90">for Modern World</span>
+            <span className="block mt-1 text-primary/90">for Modern Lifestyle</span>
           </h1>
 
           {/* Spacer */}

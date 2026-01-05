@@ -29,8 +29,8 @@ const About = () => {
       <main className="pt-24 pb-16 px-4">
         <div className="max-w-2xl mx-auto">
           {/* Title */}
-          <h1 className="font-heading text-3xl md:text-4xl text-center mb-12">
-            About Us
+          <h1 className="font-heading text-2xl md:text-3xl text-center mb-12">
+            Ancient Teachings From Gurus for Modern Life
           </h1>
 
           {/* Content Sections */}

@@ -442,7 +442,7 @@ const Index = () => {
             </div>
             
             {/* Navigation links */}
-            <div className="flex items-center gap-6">
+            <div className="flex flex-col items-center gap-3">
               <button
                 onClick={() => navigate("/chat")}
                 className="font-body text-sm md:text-base px-4 py-2 bg-[hsl(142,45%,25%)] text-white hover:bg-[hsl(142,45%,20%)] transition-colors flex items-center gap-2 rounded-lg"

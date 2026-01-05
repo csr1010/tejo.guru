@@ -208,12 +208,8 @@ const Index = () => {
             <span className="block mt-2 text-primary/90">modern hearts</span>
           </h1>
 
-          {/* Subtle divider */}
-          <div className="my-8 md:my-10 flex items-center justify-center gap-4 animate-fade-in-delay">
-            <span className="w-12 h-px bg-border" />
-            <span className="text-muted-foreground text-sm">~</span>
-            <span className="w-12 h-px bg-border" />
-          </div>
+          {/* Spacer */}
+          <div className="my-8 md:my-10" />
 
           {/* Description */}
           <p className="font-body text-muted-foreground text-sm md:text-base leading-relaxed max-w-md mx-auto animate-fade-in-delay">

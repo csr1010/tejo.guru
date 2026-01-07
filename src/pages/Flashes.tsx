@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, Heart, Share2 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 // Import story images
 import card01 from "@/assets/flashes/story1/card01_hollow_smile.png";
@@ -122,25 +122,17 @@ const Flashes = () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [activeIndex]);
-  const [direction, setDirection] = useState(0);
 
   const goToPrev = () => {
     if (activeIndex > 0) {
-      setDirection(-1);
       setActiveIndex(activeIndex - 1);
     }
   };
 
   const goToNext = () => {
     if (activeIndex < storyCards.length - 1) {
-      setDirection(1);
       setActiveIndex(activeIndex + 1);
     }
-  };
-
-  const handleNumberClick = (index: number) => {
-    setDirection(index > activeIndex ? 1 : -1);
-    setActiveIndex(index);
   };
 
   const toggleLike = () => {
@@ -197,16 +189,10 @@ const Flashes = () => {
               if (!isVisible) return null;
 
               return (
-                <motion.button
+                <button
                   key={card.id}
-                  onClick={() => handleNumberClick(index)}
-                  className="relative w-12 h-16 md:w-16 md:h-24 flex items-center justify-center font-body text-5xl md:text-7xl font-extralight"
-                  whileTap={{ scale: 0.95 }}
-                  animate={{ 
-                    scale: isActive ? 1.1 : 1,
-                    opacity: isActive ? 1 : 0.7
-                  }}
-                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                  onClick={() => setActiveIndex(index)}
+                  className="relative w-12 h-16 md:w-16 md:h-24 flex items-center justify-center font-body text-5xl md:text-7xl font-extralight transition-all"
                 >
                   {/* Base number (unfilled) */}
                   <span className="absolute text-muted-foreground/40">
@@ -223,7 +209,7 @@ const Flashes = () => {
                   >
                     {card.id}
                   </motion.span>
-                </motion.button>
+                </button>
               );
             })}
           </div>
@@ -240,65 +226,53 @@ const Flashes = () => {
       </div>
 
       {/* Story Card */}
-      <div className="flex-1 px-4 pb-6 flex flex-col items-center overflow-hidden">
-        <div className="w-full max-w-md mx-auto relative">
-          <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-            <motion.div
-              key={activeIndex}
-              custom={direction}
-              initial={{ x: direction > 0 ? 300 : -300, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: direction > 0 ? -300 : 300, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="w-full bg-card rounded-2xl shadow-lg overflow-hidden border border-border"
+      <div className="flex-1 px-4 pb-6 flex flex-col items-center">
+        <div className="w-full max-w-md mx-auto bg-card rounded-2xl shadow-lg overflow-hidden border border-border">
+          {/* Image */}
+          <div className="aspect-[9/16] max-h-[50vh] md:max-h-[60vh] overflow-hidden">
+            <img
+              src={currentCard.image}
+              alt={currentCard.title}
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          {/* Content */}
+          <div className="p-4 md:p-6">
+            <h2 className="font-body text-lg md:text-xl font-light text-foreground mb-2">
+              {currentCard.title}
+            </h2>
+            <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed">
+              {currentCard.narrative}
+            </p>
+          </div>
+
+          {/* Social Actions */}
+          <div className="px-4 pb-4 md:px-6 md:pb-6 flex items-center gap-4">
+            <button
+              onClick={toggleLike}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
+                isLiked
+                  ? "bg-red-500/10 text-red-500"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}
             >
-              {/* Image */}
-              <div className="aspect-[9/16] max-h-[50vh] md:max-h-[60vh] overflow-hidden">
-                <img
-                  src={currentCard.image}
-                  alt={currentCard.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
+              <Heart
+                className={`w-5 h-5 ${isLiked ? "fill-current" : ""}`}
+              />
+              <span className="font-body text-sm font-light">
+                {isLiked ? "Liked" : "Like"}
+              </span>
+            </button>
 
-              {/* Content */}
-              <div className="p-4 md:p-6">
-                <h2 className="font-body text-lg md:text-xl font-light text-foreground mb-2">
-                  {currentCard.title}
-                </h2>
-                <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed">
-                  {currentCard.narrative}
-                </p>
-              </div>
-
-              {/* Social Actions */}
-              <div className="px-4 pb-4 md:px-6 md:pb-6 flex items-center gap-4">
-                <button
-                  onClick={toggleLike}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
-                    isLiked
-                      ? "bg-red-500/10 text-red-500"
-                      : "bg-muted text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Heart
-                    className={`w-5 h-5 ${isLiked ? "fill-current" : ""}`}
-                  />
-                  <span className="font-body text-sm font-light">
-                    {isLiked ? "Liked" : "Like"}
-                  </span>
-                </button>
-
-                <button
-                  onClick={handleShare}
-                  className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted text-muted-foreground hover:text-foreground transition-colors font-light"
-                >
-                  <Share2 className="w-5 h-5" />
-                  <span className="font-body text-sm font-light">Share</span>
-                </button>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+            <button
+              onClick={handleShare}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted text-muted-foreground hover:text-foreground transition-colors font-light"
+            >
+              <Share2 className="w-5 h-5" />
+              <span className="font-body text-sm font-light">Share</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

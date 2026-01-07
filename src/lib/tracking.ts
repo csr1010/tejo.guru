@@ -117,7 +117,7 @@ const sendTrackingEvent = (type: string): void => {
   }
 };
 
-export const trackPageView = (page: 'homepage' | 'chatpage'): void => {
+export const trackPageView = (page: 'homepage' | 'chatpage' | 'flashpage'): void => {
   sendTrackingEvent(page);
 };
 

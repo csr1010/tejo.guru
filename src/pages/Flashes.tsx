@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Heart, Share2, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Heart, Share2 } from "lucide-react";
+import { motion } from "framer-motion";
 
 // Import story images
 import card01 from "@/assets/flashes/story1/card01_hollow_smile.png";
@@ -74,7 +74,6 @@ const TIMER_DURATION = 30; // seconds
 const VISIBLE_COUNT = 4; // Number of visible items on desktop
 
 const Flashes = () => {
-  const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [liked, setLiked] = useState<number[]>([]);
@@ -193,23 +192,23 @@ const Flashes = () => {
                 <button
                   key={card.id}
                   onClick={() => setActiveIndex(index)}
-                  className="relative w-10 h-10 md:w-14 md:h-14 flex items-center justify-center font-body text-3xl md:text-5xl font-extralight transition-all overflow-hidden"
+                  className="relative w-10 h-10 md:w-14 md:h-14 flex items-center justify-center font-body text-3xl md:text-5xl font-extralight transition-all"
                 >
-                  {/* Number with gradient fill based on progress */}
-                  <span
-                    className="relative z-10 transition-colors"
+                  {/* Base number (unfilled) */}
+                  <span className="absolute text-muted-foreground/40">
+                    {card.id}
+                  </span>
+                  {/* Filled number with clip animation */}
+                  <motion.span
+                    className="absolute text-primary"
                     style={{
-                      background: isActive
-                        ? `linear-gradient(to top, hsl(var(--primary)) ${progress}%, hsl(var(--muted-foreground)) ${progress}%)`
-                        : "none",
-                      WebkitBackgroundClip: isActive ? "text" : "unset",
-                      WebkitTextFillColor: isActive ? "transparent" : "inherit",
-                      backgroundClip: isActive ? "text" : "unset",
-                      color: isActive ? "transparent" : "hsl(var(--muted-foreground))",
+                      clipPath: isActive 
+                        ? `inset(${100 - progress}% 0 0 0)` 
+                        : "inset(100% 0 0 0)",
                     }}
                   >
                     {card.id}
-                  </span>
+                  </motion.span>
                 </button>
               );
             })}
@@ -223,14 +222,6 @@ const Flashes = () => {
           >
             <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-foreground" />
           </button>
-        </div>
-
-        {/* Indicator for cards out of view */}
-        <div className="flex justify-center mt-2 gap-1 text-xs font-light text-muted-foreground">
-          {start > 0 && <span>[1-{start}]</span>}
-          {end < storyCards.length - 1 && (
-            <span>[{end + 2}-{storyCards.length}]</span>
-          )}
         </div>
       </div>
 

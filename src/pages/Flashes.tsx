@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Heart, Share2 } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 // Import story images
@@ -76,7 +76,6 @@ const VISIBLE_COUNT = 4; // Number of visible items on desktop
 const Flashes = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [liked, setLiked] = useState<number[]>([]);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const numbersContainerRef = useRef<HTMLDivElement>(null);
 
@@ -135,38 +134,14 @@ const Flashes = () => {
     }
   };
 
-  const toggleLike = () => {
-    const currentId = storyCards[activeIndex].id;
-    if (liked.includes(currentId)) {
-      setLiked(liked.filter((id) => id !== currentId));
-    } else {
-      setLiked([...liked, currentId]);
-    }
-  };
-
-  const handleShare = async () => {
-    const card = storyCards[activeIndex];
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: card.title,
-          text: card.narrative,
-          url: window.location.href,
-        });
-      } catch (err) {
-        console.log("Share failed:", err);
-      }
-    }
-  };
 
   const { start, end } = getVisibleRange();
   const currentCard = storyCards[activeIndex];
-  const isLiked = liked.includes(currentCard.id);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Number Navigation */}
-      <div className="py-6 px-4">
+      <div className="py-2 px-4 shrink-0">
         <div className="flex items-center justify-center gap-2 md:gap-4">
           {/* Left Arrow */}
           <button
@@ -192,7 +167,7 @@ const Flashes = () => {
                 <button
                   key={card.id}
                   onClick={() => setActiveIndex(index)}
-                  className="relative w-12 h-16 md:w-16 md:h-24 flex items-center justify-center font-body text-5xl md:text-7xl font-extralight transition-all"
+                  className="relative w-8 h-10 md:w-10 md:h-12 flex items-center justify-center font-body text-3xl md:text-4xl font-extralight transition-all"
                 >
                   {/* Base number (unfilled) */}
                   <span className="absolute text-muted-foreground/40">
@@ -209,6 +184,10 @@ const Flashes = () => {
                   >
                     {card.id}
                   </motion.span>
+                  {/* Underline for active */}
+                  {isActive && (
+                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 md:w-5 h-0.5 bg-primary rounded-full" />
+                  )}
                 </button>
               );
             })}
@@ -226,10 +205,10 @@ const Flashes = () => {
       </div>
 
       {/* Story Card */}
-      <div className="flex-1 px-4 pb-6 flex flex-col items-center">
-        <div className="w-full max-w-md mx-auto bg-card rounded-2xl shadow-lg overflow-hidden border border-border">
-          {/* Image */}
-          <div className="aspect-[9/16] max-h-[50vh] md:max-h-[60vh] overflow-hidden">
+      <div className="flex-1 flex flex-col items-center min-h-0">
+        <div className="w-full h-full flex flex-col">
+          {/* Image - takes remaining space */}
+          <div className="flex-1 min-h-0">
             <img
               src={currentCard.image}
               alt={currentCard.title}
@@ -238,40 +217,13 @@ const Flashes = () => {
           </div>
 
           {/* Content */}
-          <div className="p-4 md:p-6">
-            <h2 className="font-body text-lg md:text-xl font-light text-foreground mb-2">
+          <div className="p-4 bg-card shrink-0">
+            <h2 className="font-body text-lg md:text-xl font-light text-foreground mb-1">
               {currentCard.title}
             </h2>
             <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed">
               {currentCard.narrative}
             </p>
-          </div>
-
-          {/* Social Actions */}
-          <div className="px-4 pb-4 md:px-6 md:pb-6 flex items-center gap-4">
-            <button
-              onClick={toggleLike}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
-                isLiked
-                  ? "bg-red-500/10 text-red-500"
-                  : "bg-muted text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Heart
-                className={`w-5 h-5 ${isLiked ? "fill-current" : ""}`}
-              />
-              <span className="font-body text-sm font-light">
-                {isLiked ? "Liked" : "Like"}
-              </span>
-            </button>
-
-            <button
-              onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted text-muted-foreground hover:text-foreground transition-colors font-light"
-            >
-              <Share2 className="w-5 h-5" />
-              <span className="font-body text-sm font-light">Share</span>
-            </button>
           </div>
         </div>
       </div>

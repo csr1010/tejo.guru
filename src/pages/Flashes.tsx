@@ -166,17 +166,6 @@ const Flashes = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Back Button */}
-      <div className="px-4 pt-4">
-        <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5" />
-          <span className="font-body text-sm font-light">Back</span>
-        </button>
-      </div>
-
       {/* Number Navigation */}
       <div className="py-6 px-4">
         <div className="flex items-center justify-center gap-2 md:gap-4">

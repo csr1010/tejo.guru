@@ -398,7 +398,7 @@ const StoryGrid = ({ onSelectStory }: { onSelectStory: (storyId: string) => void
       <div className="h-24 md:h-28" />
 
       <div className="max-w-xl mx-auto px-4 py-8">
-        <h1 className="font-heading text-3xl md:text-4xl font-light text-foreground mb-2">
+        <h1 className="font-heading text-3xl md:text-4xl font-light text-cream-soft mb-2 drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">
           Introducing Flashes
         </h1>
         <p className="font-body text-muted-foreground mb-8 max-w-xl">

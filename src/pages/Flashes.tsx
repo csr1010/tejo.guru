@@ -9,8 +9,15 @@ import card03 from "@/assets/flashes/story1/card03_breaking_point.png";
 import card04 from "@/assets/flashes/story1/card04_app_discovery.png";
 import card05 from "@/assets/flashes/story1/card05_first_chat.png";
 import card06 from "@/assets/flashes/story1/card06_going_deeper.png";
+import card07 from "@/assets/flashes/story1/card07_hitting_snooze.png";
+import card08 from "@/assets/flashes/story1/card08_daughter_crying.png";
 import card09 from "@/assets/flashes/story1/card09_win_jar_beginning.png";
 import card10 from "@/assets/flashes/story1/card10_setback_jar_power.png";
+import card11 from "@/assets/flashes/story1/card11_habit_stacking_chat.png";
+import card12 from "@/assets/flashes/story1/card12_habit_stacking_action.png";
+import card13 from "@/assets/flashes/story1/card13_small_appreciation.png";
+import card14 from "@/assets/flashes/story1/card14_back_on_track.png";
+import card15 from "@/assets/flashes/story1/card15_timeless_wisdom.png";
 
 interface StoryCard {
   id: number;
@@ -58,15 +65,57 @@ const storyCards: StoryCard[] = [
   },
   {
     id: 7,
+    title: "Hitting Snooze",
+    image: card07,
+    narrative: "Next morning, the alarm rang. Raj hit snooze. He wanted to wake up early but his body felt heavy. The new habit felt too hard. He thought, 'Maybe tomorrow.'"
+  },
+  {
+    id: 8,
+    title: "A Daughter's Tears",
+    image: card08,
+    narrative: "That evening, his daughter came crying. She had lost a school competition. Raj held her and said, 'It's okay to fail. What matters is you tried.' The words felt strange coming from his mouth."
+  },
+  {
+    id: 9,
     title: "The Win Jar Begins",
     image: card09,
     narrative: "He started the 'Win Jar.' It felt silly. His first entry was just: 'Woke up before 6 AM.' The next day: 'Did 20 minutes of focused work.' The wins were small, but he wrote them down anyway."
   },
   {
-    id: 8,
+    id: 10,
     title: "Setback & The Jar's Power",
     image: card10,
     narrative: "A week later, his boss criticized his work in a team meeting. That evening, he looked at the Win Jar. It had ten small papers inside. He wasn't failing. He was trying. This gave him strength."
+  },
+  {
+    id: 11,
+    title: "Habit Stacking",
+    image: card11,
+    narrative: "Raj told Tejo about his morning struggle. Tejo explained 'habit stacking' - connecting a new habit to an existing one. 'After your morning tea, write one win from yesterday.'"
+  },
+  {
+    id: 12,
+    title: "Small Steps Forward",
+    image: card12,
+    narrative: "Raj tried it. Tea, then Win Jar. It was easier. He added another: After dropping kids at school, take 5 deep breaths. Small changes, but they started adding up."
+  },
+  {
+    id: 13,
+    title: "A Small Appreciation",
+    image: card13,
+    narrative: "One day, his wife noticed. 'You seem different lately. More calm.' It was a small comment, but it meant everything. Someone saw his effort."
+  },
+  {
+    id: 14,
+    title: "Back on Track",
+    image: card14,
+    narrative: "Weeks passed. Raj still had bad days. But now he had tools. The Win Jar reminded him of progress. Tejo was always there. He wasn't fixed, but he was moving forward."
+  },
+  {
+    id: 15,
+    title: "Timeless Wisdom",
+    image: card15,
+    narrative: "Raj realized the ancient wisdom wasn't about becoming perfect. It was about showing up, trying, and being kind to yourself. The journey had just begun."
   }
 ];
 

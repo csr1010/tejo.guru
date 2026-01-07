@@ -338,8 +338,8 @@ const StoryGrid = ({ onSelectStory }: { onSelectStory: (storyId: string) => void
         <h1 className="font-heading text-3xl md:text-4xl font-light text-foreground mb-2">
           Flashes
         </h1>
-        <p className="font-body text-muted-foreground mb-8">
-          Ancient wisdom transforming modern life situations with practical guidance and relatable stories
+        <p className="font-body text-muted-foreground mb-8 max-w-xl">
+          These stories might feel familiar. See how people like you navigated life's challenges with ancient wisdom — and found their way back. Their journey could spark yours.
         </p>
 
         {/* 2-Column Grid */}

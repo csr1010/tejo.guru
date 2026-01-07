@@ -394,7 +394,7 @@ const StoryGrid = ({ onSelectStory }: { onSelectStory: (storyId: string) => void
 
       <div className="max-w-xl mx-auto px-4 py-8">
         <h1 className="font-heading text-3xl md:text-4xl font-light text-foreground mb-2">
-          Flashes
+          Introducing Flashes
         </h1>
         <p className="font-body text-muted-foreground mb-8 max-w-xl">
           These stories might feel familiar. See how people like you navigated life's challenges with ancient wisdom — and found their way back. Their journey could spark yours.

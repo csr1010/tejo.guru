@@ -162,3 +162,19 @@
   -webkit-text-fill-color: transparent;
   animation: text-shimmer 3s linear infinite;
 }
+
+.shimmer-text-white {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--cream-soft)) 0%,
+    hsl(var(--cream-soft)) 35%,
+    hsl(38 100% 70%) 50%,
+    hsl(var(--cream-soft)) 65%,
+    hsl(var(--cream-soft)) 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: text-shimmer 2.5s linear infinite;
+}

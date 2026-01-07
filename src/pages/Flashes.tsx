@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Clock, Layers, X, Send } from "lucide-react"
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import tejoLogo from "@/assets/tejo-logo.png";
-import { trackChatButtonClick, trackChatButtonHover } from "@/lib/tracking";
+import { trackChatButtonClick, trackChatButtonHover, trackPageView } from "@/lib/tracking";
 
 // Import story images
 import card01 from "@/assets/flashes/story1/card01_hollow_smile.png";
@@ -337,6 +337,11 @@ const StoryGrid = ({ onSelectStory }: { onSelectStory: (storyId: string) => void
   const navigate = useNavigate();
   const [headerVisible, setHeaderVisible] = useState(true);
   const lastScrollY = useRef(0);
+
+  // Track page view
+  useEffect(() => {
+    trackPageView('flashpage');
+  }, []);
 
   // Show/hide header on scroll
   useEffect(() => {

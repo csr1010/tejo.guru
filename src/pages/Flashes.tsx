@@ -205,8 +205,8 @@ const Flashes = () => {
       </div>
 
       {/* Story Card */}
-      <div className="flex-1 flex flex-col items-center min-h-0">
-        <div className="w-full h-full flex flex-col">
+      <div className="flex-1 flex flex-col items-center min-h-0 px-4 pb-4">
+        <div className="w-full max-w-md h-full flex flex-col bg-card rounded-2xl overflow-hidden border border-border">
           {/* Image - takes remaining space */}
           <div className="flex-1 min-h-0">
             <img
@@ -217,7 +217,7 @@ const Flashes = () => {
           </div>
 
           {/* Content */}
-          <div className="p-4 bg-card shrink-0">
+          <div className="p-4 shrink-0">
             <h2 className="font-body text-lg md:text-xl font-light text-foreground mb-1">
               {currentCard.title}
             </h2>

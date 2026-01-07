@@ -192,7 +192,7 @@ const Flashes = () => {
                 <button
                   key={card.id}
                   onClick={() => setActiveIndex(index)}
-                  className="relative w-10 h-10 md:w-14 md:h-14 flex items-center justify-center font-body text-3xl md:text-5xl font-extralight transition-all"
+                  className="relative w-12 h-16 md:w-16 md:h-24 flex items-center justify-center font-body text-5xl md:text-7xl font-extralight transition-all"
                 >
                   {/* Base number (unfilled) */}
                   <span className="absolute text-muted-foreground/40">

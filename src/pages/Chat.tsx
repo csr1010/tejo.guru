@@ -717,13 +717,7 @@ const Chat = () => {
             <div className="w-full max-w-2xl mx-auto animate-fade-in">
               <div className="text-center mb-8">
                 <p className="font-body text-muted-foreground text-sm leading-relaxed">
-                  {(() => {
-                    const hour = new Date().getHours();
-                    if (hour >= 5 && hour < 12) return "What weighs on your mind this morning?";
-                    if (hour >= 12 && hour < 17) return "What weighs on your mind this afternoon?";
-                    if (hour >= 17 && hour < 21) return "What weighs on your mind this evening?";
-                    return "What weighs on your mind tonight?";
-                  })()}
+                  Our gurus are here to help you out, tell us what's going on
                 </p>
                 <p className="font-body text-muted-foreground/50 text-xs mt-4">
                   speak freely, without judgment

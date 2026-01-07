@@ -30,7 +30,7 @@ const About = () => {
         <div className="max-w-2xl mx-auto">
           {/* Title */}
           <h1 className="font-heading text-2xl md:text-3xl text-center mb-12">
-            About Us
+            About
           </h1>
 
           {/* Content */}

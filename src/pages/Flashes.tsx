@@ -392,7 +392,7 @@ const StoryGrid = ({ onSelectStory }: { onSelectStory: (storyId: string) => void
       {/* Spacer for fixed header */}
       <div className="h-24 md:h-28" />
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-xl mx-auto px-4 py-8">
         <h1 className="font-heading text-3xl md:text-4xl font-light text-foreground mb-2">
           Flashes
         </h1>
@@ -400,8 +400,8 @@ const StoryGrid = ({ onSelectStory }: { onSelectStory: (storyId: string) => void
           These stories might feel familiar. See how people like you navigated life's challenges with ancient wisdom — and found their way back. Their journey could spark yours.
         </p>
 
-        {/* 2-Column Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        {/* Single Column Grid */}
+        <div className="flex flex-col gap-6">
           {stories.map((story) => (
             <motion.button
               key={story.id}

@@ -70,7 +70,7 @@ const storyCards: StoryCard[] = [
   }
 ];
 
-const TIMER_DURATION = 45; // seconds
+const TIMER_DURATION = 30; // seconds
 const VISIBLE_COUNT = 4; // Number of visible items on desktop
 
 const Flashes = () => {
@@ -166,20 +166,16 @@ const Flashes = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-border">
+      {/* Back Button */}
+      <div className="px-4 pt-4">
         <button
           onClick={() => navigate("/")}
           className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
-          <span className="font-body text-sm">Back</span>
+          <span className="font-body text-sm font-light">Back</span>
         </button>
-        <h1 className="font-heading text-lg font-semibold text-foreground">
-          Raj's Journey
-        </h1>
-        <div className="w-16" /> {/* Spacer for centering */}
-      </header>
+      </div>
 
       {/* Number Navigation */}
       <div className="py-6 px-4">
@@ -188,7 +184,7 @@ const Flashes = () => {
           <button
             onClick={goToPrev}
             disabled={activeIndex === 0}
-            className="p-2 rounded-full bg-muted hover:bg-muted/80 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="p-2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-foreground" />
           </button>
@@ -208,20 +204,23 @@ const Flashes = () => {
                 <button
                   key={card.id}
                   onClick={() => setActiveIndex(index)}
-                  className={`relative w-10 h-10 md:w-14 md:h-14 rounded-full flex items-center justify-center font-heading text-xl md:text-3xl font-bold transition-all overflow-hidden ${
-                    isActive
-                      ? "bg-muted text-foreground ring-2 ring-primary"
-                      : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
+                  className="relative w-10 h-10 md:w-14 md:h-14 flex items-center justify-center font-body text-3xl md:text-5xl font-extralight transition-all overflow-hidden"
                 >
-                  {/* Progress fill for active card */}
-                  {isActive && (
-                    <div
-                      className="absolute bottom-0 left-0 right-0 bg-primary/30 transition-all duration-100"
-                      style={{ height: `${progress}%` }}
-                    />
-                  )}
-                  <span className="relative z-10">{card.id}</span>
+                  {/* Number with gradient fill based on progress */}
+                  <span
+                    className="relative z-10 transition-colors"
+                    style={{
+                      background: isActive
+                        ? `linear-gradient(to top, hsl(var(--primary)) ${progress}%, hsl(var(--muted-foreground)) ${progress}%)`
+                        : "none",
+                      WebkitBackgroundClip: isActive ? "text" : "unset",
+                      WebkitTextFillColor: isActive ? "transparent" : "inherit",
+                      backgroundClip: isActive ? "text" : "unset",
+                      color: isActive ? "transparent" : "hsl(var(--muted-foreground))",
+                    }}
+                  >
+                    {card.id}
+                  </span>
                 </button>
               );
             })}
@@ -231,14 +230,14 @@ const Flashes = () => {
           <button
             onClick={goToNext}
             disabled={activeIndex === storyCards.length - 1}
-            className="p-2 rounded-full bg-muted hover:bg-muted/80 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="p-2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-foreground" />
           </button>
         </div>
 
         {/* Indicator for cards out of view */}
-        <div className="flex justify-center mt-2 gap-1 text-xs text-muted-foreground">
+        <div className="flex justify-center mt-2 gap-1 text-xs font-light text-muted-foreground">
           {start > 0 && <span>[1-{start}]</span>}
           {end < storyCards.length - 1 && (
             <span>[{end + 2}-{storyCards.length}]</span>
@@ -260,10 +259,10 @@ const Flashes = () => {
 
           {/* Content */}
           <div className="p-4 md:p-6">
-            <h2 className="font-heading text-lg md:text-xl font-semibold text-foreground mb-2">
+            <h2 className="font-body text-lg md:text-xl font-light text-foreground mb-2">
               {currentCard.title}
             </h2>
-            <p className="font-body text-sm md:text-base text-muted-foreground leading-relaxed">
+            <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed">
               {currentCard.narrative}
             </p>
           </div>
@@ -281,17 +280,17 @@ const Flashes = () => {
               <Heart
                 className={`w-5 h-5 ${isLiked ? "fill-current" : ""}`}
               />
-              <span className="font-body text-sm">
+              <span className="font-body text-sm font-light">
                 {isLiked ? "Liked" : "Like"}
               </span>
             </button>
 
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted text-muted-foreground hover:text-foreground transition-colors font-light"
             >
               <Share2 className="w-5 h-5" />
-              <span className="font-body text-sm">Share</span>
+              <span className="font-body text-sm font-light">Share</span>
             </button>
           </div>
         </div>

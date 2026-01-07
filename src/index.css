@@ -143,8 +143,8 @@
 
 /* Text shimmer effect using background-clip */
 @keyframes text-shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
 }
 
 .shimmer-text {

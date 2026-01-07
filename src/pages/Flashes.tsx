@@ -33,6 +33,7 @@ interface Story {
   description: string;
   coverImage: string;
   cards: StoryCard[];
+  themes: string[];
   readTime: number; // in minutes
 }
 
@@ -133,10 +134,11 @@ const stories: Story[] = [
   {
     id: "rajs-journey",
     title: "Raj's Journey",
-    description: "A father struggling with work-life balance discovers ancient wisdom through Tejo and learns to find peace in small wins.",
+    description: "A father struggling with work-life balance discovers ancient wisdom through Tejo. Follow his transformation as he learns to find peace in small wins, builds new habits, and reconnects with what truly matters.",
     coverImage: card01,
     cards: story1Cards,
-    readTime: 8
+    readTime: 8,
+    themes: ["Work-Life Balance", "Self-Discovery", "Habits"]
   }
 ];
 
@@ -298,7 +300,7 @@ const StoryGrid = ({ onSelectStory }: { onSelectStory: (storyId: string) => void
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <h1 className="font-body text-3xl md:text-4xl font-light text-foreground mb-2">
+        <h1 className="font-heading text-3xl md:text-4xl font-medium text-foreground mb-2">
           Flashes
         </h1>
         <p className="font-body text-muted-foreground mb-8">
@@ -326,12 +328,24 @@ const StoryGrid = ({ onSelectStory }: { onSelectStory: (storyId: string) => void
 
               {/* Content */}
               <div className="p-4">
-                <h3 className="font-body text-lg font-medium text-foreground mb-1">
+                <h3 className="font-heading text-xl font-medium text-foreground mb-2">
                   {story.title}
                 </h3>
-                <p className="font-body text-sm text-muted-foreground mb-3 line-clamp-2">
+                <p className="font-body text-sm text-muted-foreground mb-3 line-clamp-4 leading-relaxed">
                   {story.description}
                 </p>
+
+                {/* Themes */}
+                <div className="flex flex-wrap gap-1.5 mb-3">
+                  {story.themes.map((theme) => (
+                    <span
+                      key={theme}
+                      className="px-2 py-0.5 text-xs font-body bg-primary/10 text-primary rounded-full"
+                    >
+                      {theme}
+                    </span>
+                  ))}
+                </div>
 
                 {/* Meta Info */}
                 <div className="flex items-center gap-4 text-xs text-muted-foreground">

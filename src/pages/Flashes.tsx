@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Clock, Layers } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { ChevronLeft, ChevronRight, Clock, Layers, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -154,6 +154,18 @@ const StoryViewer = ({ story, onClose }: { story: Story; onClose: () => void }) 
 
   const storyCards = story.cards;
 
+  // Handle ESC key to close
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      onClose();
+    }
+  }, [onClose]);
+
+  useEffect(() => {
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [handleKeyDown]);
+
   const getVisibleRange = () => {
     const half = Math.floor(VISIBLE_COUNT / 2);
     let start = activeIndex - half;
@@ -211,7 +223,16 @@ const StoryViewer = ({ story, onClose }: { story: Story; onClose: () => void }) 
   const currentCard = storyCards[activeIndex];
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
+    <div className="h-screen bg-background flex flex-col overflow-hidden relative">
+      {/* Close Button */}
+      <button
+        onClick={onClose}
+        className="absolute top-3 right-3 z-10 p-2 rounded-full bg-background/80 backdrop-blur-sm border border-border hover:bg-muted transition-colors"
+        aria-label="Close story"
+      >
+        <X className="w-5 h-5 text-foreground" />
+      </button>
+
       {/* Number Navigation */}
       <div className="py-2 px-4 shrink-0">
         <div className="flex items-center justify-center gap-2 md:gap-4">

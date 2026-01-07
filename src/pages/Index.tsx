@@ -186,7 +186,7 @@ const Index = () => {
                 onClick={() => navigate("/about")}
                 className="font-body text-sm md:text-base px-3 py-2 text-muted-foreground hover:text-foreground transition-colors"
               >
-                About Us
+                About
               </button>
               <button
                 onClick={() => {
@@ -461,7 +461,7 @@ const Index = () => {
                 onClick={() => navigate("/about")}
                 className="font-body text-sm md:text-base text-muted-foreground hover:text-foreground transition-colors"
               >
-                About Us
+                About
               </button>
             </div>
             

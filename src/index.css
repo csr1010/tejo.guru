@@ -166,11 +166,11 @@
 .shimmer-text-white {
   background: linear-gradient(
     90deg,
-    hsl(var(--cream-soft)) 0%,
-    hsl(var(--cream-soft)) 35%,
-    hsl(38 100% 70%) 50%,
-    hsl(var(--cream-soft)) 65%,
-    hsl(var(--cream-soft)) 100%
+    hsl(40, 35%, 92%) 0%,
+    hsl(40, 35%, 92%) 35%,
+    hsl(38, 100%, 70%) 50%,
+    hsl(40, 35%, 92%) 65%,
+    hsl(40, 35%, 92%) 100%
   );
   background-size: 200% auto;
   background-clip: text;

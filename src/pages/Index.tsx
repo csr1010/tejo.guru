@@ -221,10 +221,8 @@ const Index = () => {
           <div className="my-8 md:my-10" />
 
           {/* Description */}
-          <p className="font-body text-muted-foreground text-sm md:text-base leading-relaxed max-w-md mx-auto animate-fade-in-delay">
-            Your AI companion that applies timeless wisdom<br />
-            from ancient philosophers to guide you through<br />
-            the challenges of modern life.
+          <p className="font-body text-muted-foreground text-sm md:text-base leading-relaxed max-w-xs md:max-w-md mx-auto px-4 md:px-0 animate-fade-in-delay">
+            Your AI companion that applies timeless wisdom from ancient philosophers to guide you through the challenges of modern life.
           </p>
 
           {/* Flip text animation for use cases */}

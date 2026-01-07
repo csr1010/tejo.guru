@@ -486,7 +486,11 @@ const Chat = () => {
 
   // Start analytics polling on mount
   useEffect(() => {
-    inputRef.current?.focus();
+    // Don't auto-focus on mobile to prevent keyboard from hiding the chat view
+    const isMobile = window.innerWidth < 768;
+    if (!isMobile) {
+      inputRef.current?.focus();
+    }
     trackPageView('chatpage');
     startAnalyticsPolling();
     

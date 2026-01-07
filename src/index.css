@@ -160,5 +160,5 @@
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: text-shimmer 3s linear 3;
+  animation: text-shimmer 3s linear infinite;
 }

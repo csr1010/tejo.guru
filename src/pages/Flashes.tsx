@@ -19,6 +19,8 @@ import card12 from "@/assets/flashes/story1/card12_habit_stacking_action.png";
 import card13 from "@/assets/flashes/story1/card13_small_appreciation.png";
 import card14 from "@/assets/flashes/story1/card14_back_on_track.png";
 import card15 from "@/assets/flashes/story1/card15_timeless_wisdom.png";
+import card16 from "@/assets/flashes/story1/card16_present_joy.png";
+import card17 from "@/assets/flashes/story1/card17_full_circle.png";
 
 interface StoryCard {
   id: number;
@@ -126,7 +128,19 @@ const story1Cards: StoryCard[] = [
     id: 15,
     title: "Timeless Wisdom",
     image: card15,
-    narrative: "Raj realized the ancient wisdom wasn't about becoming perfect. It was about showing up, trying, and being kind to yourself. The journey had just begun."
+    narrative: "The problems change, Raj, but the human emotions are the same. The gurus who wrote these words thousands of years ago also felt doubt, fear, and the need for appreciation. They understood the human mind. That is why their wisdom is timeless."
+  },
+  {
+    id: 16,
+    title: "Present Joy",
+    image: card16,
+    narrative: "That weekend, Raj sat on the floor playing with his kids. He wasn't thinking about work or the future. He was just there, fully present, laughing with them. His wife watched from the couch, smiling with her tea."
+  },
+  {
+    id: 17,
+    title: "Full Circle",
+    image: card17,
+    narrative: "It was Diwali again. One year later. The same lights, the same celebrations. But this time, Raj's smile was real. He looked at his family and felt gratitude. The journey wasn't over, but he had found his way back."
   }
 ];
 
@@ -137,7 +151,7 @@ const stories: Story[] = [
     description: "A father struggling with work-life balance discovers ancient wisdom through Tejo. Follow his transformation as he learns to find peace in small wins, builds new habits, and reconnects with what truly matters.",
     coverImage: card01,
     cards: story1Cards,
-    readTime: 8,
+    readTime: 9,
     themes: ["Work-Life Balance", "Self-Discovery", "Habits"]
   }
 ];

@@ -183,10 +183,10 @@ const Index = () => {
             </div>
             <div className="flex items-center gap-3">
               <button
-                onClick={() => navigate("/about")}
+                onClick={() => navigate("/flashes")}
                 className="font-body text-sm md:text-base px-3 py-2 text-muted-foreground hover:text-foreground transition-colors"
               >
-                About
+                Flashes
               </button>
               <button
                 onClick={() => {
@@ -457,12 +457,21 @@ const Index = () => {
                 <Send className="w-4 h-4" />
                 Chat
               </button>
-              <button
-                onClick={() => navigate("/about")}
-                className="font-body text-sm md:text-base text-muted-foreground hover:text-foreground transition-colors"
-              >
-                About
-              </button>
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => navigate("/about")}
+                  className="font-body text-sm md:text-base text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  About
+                </button>
+                <span className="text-muted-foreground/40">|</span>
+                <button
+                  onClick={() => navigate("/flashes")}
+                  className="font-body text-sm md:text-base text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Flashes
+                </button>
+              </div>
             </div>
             
             {/* Tagline */}

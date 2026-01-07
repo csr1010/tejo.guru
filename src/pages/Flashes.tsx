@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Layers } from "lucide-react";
 import { motion } from "framer-motion";
+import { useLocation, useNavigate } from "react-router-dom";
 
 // Import story images
 import card01 from "@/assets/flashes/story1/card01_hollow_smile.png";
@@ -26,7 +27,16 @@ interface StoryCard {
   narrative: string;
 }
 
-const storyCards: StoryCard[] = [
+interface Story {
+  id: string;
+  title: string;
+  description: string;
+  coverImage: string;
+  cards: StoryCard[];
+  readTime: number; // in minutes
+}
+
+const story1Cards: StoryCard[] = [
   {
     id: 1,
     title: "The Hollow Smile",
@@ -119,16 +129,29 @@ const storyCards: StoryCard[] = [
   }
 ];
 
-const TIMER_DURATION = 30; // seconds
-const VISIBLE_COUNT = 4; // Number of visible items on desktop
+const stories: Story[] = [
+  {
+    id: "rajs-journey",
+    title: "Raj's Journey",
+    description: "A father struggling with work-life balance discovers ancient wisdom through Tejo and learns to find peace in small wins.",
+    coverImage: card01,
+    cards: story1Cards,
+    readTime: 8
+  }
+];
 
-const Flashes = () => {
+const TIMER_DURATION = 30;
+const VISIBLE_COUNT = 4;
+
+// Story Card Viewer Component
+const StoryViewer = ({ story, onClose }: { story: Story; onClose: () => void }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const numbersContainerRef = useRef<HTMLDivElement>(null);
 
-  // Calculate visible range for number navigation
+  const storyCards = story.cards;
+
   const getVisibleRange = () => {
     const half = Math.floor(VISIBLE_COUNT / 2);
     let start = activeIndex - half;
@@ -146,7 +169,6 @@ const Flashes = () => {
     return { start, end };
   };
 
-  // Timer logic
   useEffect(() => {
     setProgress(0);
 
@@ -159,7 +181,7 @@ const Flashes = () => {
         if (activeIndex < storyCards.length - 1) {
           setActiveIndex((prev) => prev + 1);
         } else {
-          setActiveIndex(0); // Loop back to start
+          setActiveIndex(0);
         }
       } else {
         setProgress(newProgress);
@@ -169,7 +191,7 @@ const Flashes = () => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [activeIndex]);
+  }, [activeIndex, storyCards.length]);
 
   const goToPrev = () => {
     if (activeIndex > 0) {
@@ -183,7 +205,6 @@ const Flashes = () => {
     }
   };
 
-
   const { start, end } = getVisibleRange();
   const currentCard = storyCards[activeIndex];
 
@@ -192,7 +213,6 @@ const Flashes = () => {
       {/* Number Navigation */}
       <div className="py-2 px-4 shrink-0">
         <div className="flex items-center justify-center gap-2 md:gap-4">
-          {/* Left Arrow */}
           <button
             onClick={goToPrev}
             disabled={activeIndex === 0}
@@ -201,7 +221,6 @@ const Flashes = () => {
             <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-foreground" />
           </button>
 
-          {/* Number Pills */}
           <div
             ref={numbersContainerRef}
             className="flex items-center gap-2 md:gap-3 mx-4 md:mx-8"
@@ -218,11 +237,9 @@ const Flashes = () => {
                   onClick={() => setActiveIndex(index)}
                   className="relative w-8 h-10 md:w-10 md:h-12 flex items-center justify-center font-body text-3xl md:text-4xl font-extralight transition-all"
                 >
-                  {/* Base number (unfilled) */}
                   <span className="absolute text-muted-foreground/40">
                     {card.id}
                   </span>
-                  {/* Filled number with clip animation */}
                   <motion.span
                     className="absolute text-primary"
                     style={{
@@ -233,7 +250,6 @@ const Flashes = () => {
                   >
                     {card.id}
                   </motion.span>
-                  {/* Underline for active */}
                   {isActive && (
                     <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 md:w-5 h-0.5 bg-primary rounded-full" />
                   )}
@@ -242,7 +258,6 @@ const Flashes = () => {
             })}
           </div>
 
-          {/* Right Arrow */}
           <button
             onClick={goToNext}
             disabled={activeIndex === storyCards.length - 1}
@@ -256,7 +271,6 @@ const Flashes = () => {
       {/* Story Card */}
       <div className="flex-1 flex flex-col items-center min-h-0 px-4 pb-4">
         <div className="w-full max-w-md h-full flex flex-col bg-card rounded-2xl overflow-hidden border border-border">
-          {/* Image - takes remaining space */}
           <div className="flex-1 min-h-0">
             <img
               src={currentCard.image}
@@ -265,7 +279,6 @@ const Flashes = () => {
             />
           </div>
 
-          {/* Content */}
           <div className="p-4 shrink-0">
             <h2 className="font-body text-lg md:text-xl font-light text-foreground mb-1">
               {currentCard.title}
@@ -278,6 +291,101 @@ const Flashes = () => {
       </div>
     </div>
   );
+};
+
+// Story Grid Component (Airbnb style)
+const StoryGrid = ({ onSelectStory }: { onSelectStory: (storyId: string) => void }) => {
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <h1 className="font-body text-3xl md:text-4xl font-light text-foreground mb-2">
+          Flashes
+        </h1>
+        <p className="font-body text-muted-foreground mb-8">
+          Short visual stories of wisdom and transformation
+        </p>
+
+        {/* 2-Column Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {stories.map((story) => (
+            <motion.button
+              key={story.id}
+              onClick={() => onSelectStory(story.id)}
+              className="group text-left bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/50 transition-all hover:shadow-lg"
+              whileHover={{ y: -4 }}
+              transition={{ duration: 0.2 }}
+            >
+              {/* Cover Image */}
+              <div className="aspect-[4/3] overflow-hidden">
+                <img
+                  src={story.coverImage}
+                  alt={story.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+
+              {/* Content */}
+              <div className="p-4">
+                <h3 className="font-body text-lg font-medium text-foreground mb-1">
+                  {story.title}
+                </h3>
+                <p className="font-body text-sm text-muted-foreground mb-3 line-clamp-2">
+                  {story.description}
+                </p>
+
+                {/* Meta Info */}
+                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>{story.cards.length} cards</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>{story.readTime} min read</span>
+                  </div>
+                </div>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Flashes = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
+
+  // Handle hash changes for navigation
+  useEffect(() => {
+    const hash = location.hash.replace("#", "");
+    if (hash) {
+      const story = stories.find(s => s.id === hash);
+      if (story) {
+        setActiveStoryId(hash);
+      }
+    } else {
+      setActiveStoryId(null);
+    }
+  }, [location.hash]);
+
+  const handleSelectStory = (storyId: string) => {
+    navigate(`#${storyId}`);
+  };
+
+  const handleCloseStory = () => {
+    navigate("/flashes");
+  };
+
+  const activeStory = stories.find(s => s.id === activeStoryId);
+
+  if (activeStory) {
+    return <StoryViewer story={activeStory} onClose={handleCloseStory} />;
+  }
+
+  return <StoryGrid onSelectStory={handleSelectStory} />;
 };
 
 export default Flashes;

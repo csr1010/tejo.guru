@@ -184,11 +184,9 @@ const Index = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => navigate("/flashes")}
-                className="font-body text-sm md:text-base px-3 py-2 text-muted-foreground hover:text-foreground transition-colors relative overflow-hidden group"
+                className="font-body text-sm md:text-base px-3 py-2 hover:opacity-80 transition-opacity shimmer-text"
               >
-                <span className="relative z-10">Flashes</span>
-                <span className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/30 to-transparent -translate-x-full animate-shimmer-once" />
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full animate-pulse-fade" />
+                Flashes
               </button>
               <button
                 onClick={() => {

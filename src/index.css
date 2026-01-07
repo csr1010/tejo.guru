@@ -140,3 +140,31 @@
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground) / 0.5);
 }
+
+/* Shimmer animation for new items - runs once over 10s */
+@keyframes shimmer-once {
+  0% { transform: translateX(-100%); }
+  30% { transform: translateX(100%); }
+  60% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-shimmer-once {
+  animation: shimmer-once 10s ease-in-out forwards;
+}
+
+/* Pulse fade for "new" indicator */
+@keyframes pulse-fade {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+.animate-pulse-fade {
+  animation: pulse-fade 1.5s ease-in-out 6 forwards;
+  animation-fill-mode: forwards;
+}
+
+.animate-pulse-fade::after {
+  content: '';
+  animation: fade-out 0.5s ease-out 9s forwards;
+}

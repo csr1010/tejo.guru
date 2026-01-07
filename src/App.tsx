@@ -7,8 +7,8 @@ import Index from "./pages/Index";
 import Chat from "./pages/Chat";
 import Insta from "./pages/Insta";
 import About from "./pages/About";
+import Flashes from "./pages/Flashes";
 import NotFound from "./pages/NotFound";
-
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -23,6 +23,7 @@ const App = () => (
           <Route path="/chat/:convoId" element={<Chat />} />
           <Route path="/insta" element={<Insta />} />
           <Route path="/about" element={<About />} />
+          <Route path="/flashes" element={<Flashes />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -350,7 +350,7 @@ const Index = () => {
                     <feature.icon className="w-4 h-4 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-foreground">
+                    <h3 className="text-base font-light text-foreground">
                       {feature.title}
                     </h3>
                     <p className="text-xs text-muted-foreground">
